@@ -3,7 +3,7 @@ window.__jsUp = true
 ;(function () {
   const D = window.GG_DATA, G = window.GG
   const $ = s => document.querySelector(s)
-  const V = '?v=3'
+  const V = '?v=4'
   const Q = new URLSearchParams(location.search)
   const KEY = 'gg_v1'
   let save = { own: {}, lang: null, mute: false }
@@ -40,11 +40,11 @@ window.__jsUp = true
     $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#bZukan2').textContent = u.zukan
     $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note; $('#takedown').textContent = u.takedown
     $('#howBody').innerHTML = ''; for (const s of u.how) { const p = document.createElement('p'); p.textContent = s; $('#howBody').appendChild(p) }
-    $('#rates').innerHTML = D.PRINTS.map(p => `<div><s style="background:${p.ball}"></s>${L === 'ja' ? p.bj : p.be}<br>${L === 'ja' ? p.ja : p.en}<br>${p.p}%</div>`).join('')
+    $('#rates').innerHTML = D.PRINTS.map(p => `<div><s style="background:${p.k === 'card' ? 'conic-gradient(' + D.IDOLS.map(x => x.c).join(',') + ')' : p.ball}"></s>${L === 'ja' ? p.ja : p.en}<br>${p.p}%</div>`).join('')
     $('#credits').textContent = (L === 'ja' ? '音: ' : 'Sounds: ') + 'Kenney, PWL, rubberduck, StarNinjas, eXpl0it3r (CC0), chocoholic (Public domain)'
     $('#pT').textContent = L === 'ja' ? '景品' : 'Prizes'
     $('#poster').querySelectorAll('div').forEach(x => x.remove())
-    for (const p of D.PRINTS.slice().reverse()) { const d = document.createElement('div'); d.innerHTML = `<s style="background:${p.ball}"></s>${L === 'ja' ? p.ja : p.en}`; $('#poster').appendChild(d) }
+    for (const x of D.IDOLS.concat([{ c: D.PRINTS[0].ball, ja: 'ティッシュ', en: 'Tissues' }])) { const d = document.createElement('div'); d.innerHTML = `<s style="background:${x.c}"></s>`; d.append(L === 'ja' ? x.ja : x.en); $('#poster').appendChild(d) }
     $('#staff').dataset.who = L === 'ja' ? '係のおばちゃん' : 'Lottery staff'
     $('#tkL').textContent = u.tickets; $('#eT').textContent = u.endTitle; $('#bAgain').textContent = u.again; $('#bOther').textContent = u.other
     $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#loadT').textContent = u.load
@@ -124,7 +124,7 @@ window.__jsUp = true
     c.restore()
     // 玉
     for (const b of S.balls) {
-      const p = PR[b.k], r = b.r
+      const p = b.k === 'tissue' ? PR.tissue : { ball: IDOL[b.b.id].c, rim: 'rgba(0,0,0,.45)' }, r = b.r
       c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(b.x + 2, M.trayY - 1, r, r * 0.35, 0, 0, Math.PI * 2); if (b.y > M.trayY - R * 0.5) c.fill()
       const bg2 = c.createRadialGradient(b.x - r * 0.35, b.y - r * 0.4, r * 0.1, b.x, b.y, r); bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.25, p.ball); bg2.addColorStop(1, p.rim)
       c.fillStyle = bg2; c.beginPath(); c.arc(b.x, b.y, r, 0, Math.PI * 2); c.fill()
@@ -196,21 +196,12 @@ window.__jsUp = true
   function nextCard() {
     const b = queue.shift()
     if (!b) { S.balls = []; if (st.tickets <= 0) return endSeq(); S.mode = 'spin'; say('hi'); return }
-    say(b.k)
+    say(b.k === 'tissue' ? 'tissue' : 'card')
     const isNew = G.add(save.own, b); store()
-    // 鐘と音
+    // カードはどれも同じ鳴り方（人に順位を付けない）
     if (b.k === 'tissue') sfx('tissue', { vol: 0.8 })
-    else if (b.k === 'n') { sfx('card', { vol: 0.8 }); sfx('j0', { vol: 0.5, delay: 0.1 }) }
-    else if (b.k === 'holo') { ring(4); sfx('card', { vol: 0.8, delay: 0.3 }) }
-    else if (b.k === 'sign') { ring(9, 0.6); sfx('jp', { vol: 0.6, delay: 0.5 }); flash('sign') }
-    else { ring(16, 0.65); sfx('chime', { vol: 0.6, delay: 1.2 }); sfx('j3', { vol: 0.7, delay: 0.8 }); sfx('clap', { vol: 0.5, delay: 0.6 }); flash('gold') }
-    const delay = b.k === 'gold' ? 1500 : b.k === 'sign' ? 1100 : 350
-    setTimeout(() => openCard(b, isNew, false), fast() ? 10 : delay)
-  }
-  function flash(k) {
-    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go')
-    const bn = $('#banner'); bn.textContent = k === 'gold' ? (L === 'ja' ? '特賞' : 'JACKPOT') : (L === 'ja' ? '大当たり' : 'BIG WIN'); bn.hidden = false; bn.classList.remove('go'); void bn.offsetWidth; bn.classList.add('go')
-    setTimeout(() => { bn.hidden = true }, 1400)
+    else { ring(5); sfx('card', { vol: 0.8, delay: 0.35 }); sfx('j0', { vol: 0.5, delay: 0.45 }) }
+    setTimeout(() => openCard(b, isNew, false), fast() ? 10 : b.k === 'tissue' ? 350 : 700)
   }
 
   // ---- カード ----
@@ -235,9 +226,8 @@ window.__jsUp = true
   function cardEl(b, isNew, mini) {
     const u = U()
     if (b.k === 'tissue') { const t = document.createElement('div'); t.className = 'tissue'; t.innerHTML = `<b></b><small></small>`; t.querySelector('b').textContent = u.tissueName; t.querySelector('small').textContent = u.tissueAd; return t }
-    const x = IDOL[b.id], p = PR[b.k], el = document.createElement('div'); el.className = 'card ' + b.k + (mini ? ' mini' : '')
-    el.innerHTML = `<div class="hd"><span class="rib"></span><b></b><a class="hl" target="_blank" rel="noopener"></a></div><div class="emb"></div>`
-    el.querySelector('.rib').textContent = L === 'ja' ? p.ja : p.en
+    const x = IDOL[b.id], el = document.createElement('div'); el.className = 'card' + (mini ? ' mini' : ''); el.style.background = x.c
+    el.innerHTML = `<div class="hd"><b></b><a class="hl" target="_blank" rel="noopener"></a></div><div class="emb"></div>`
     el.querySelector('.hd b').textContent = L === 'ja' ? x.ja : x.en
     const hl = el.querySelector('.hl'); hl.textContent = '@' + x.h + (x.by === 'book' ? '（' + u.bookBy + '）' : ''); hl.href = 'https://x.com/' + x.h
     if (isNew) { const n = document.createElement('div'); n.className = 'new'; n.textContent = u.newTag; el.appendChild(n) }
@@ -249,8 +239,7 @@ window.__jsUp = true
   function openCard(b, isNew, view) {
     viewOnly = view
     const box = $('#cardBox'); box.innerHTML = ''; box.appendChild(cardEl(b, isNew))
-    const p = PR[b.k]
-    $('#cardCap').textContent = view ? '' : (L === 'ja' ? `${p.bj}の玉` : `${p.be} ball`) + (b.k === 'tissue' ? '' : '・' + (L === 'ja' ? p.ja : p.en))
+    $('#cardCap').textContent = view || b.k !== 'tissue' ? '' : (L === 'ja' ? '白の玉' : 'White ball')
     $('#bNext').textContent = view ? U().close : queue.length ? U().next : st.tickets > 0 ? U().next : U().toEnd
     const ov = $('#cardOv'); ov.hidden = false; ov.classList.remove('in'); void ov.offsetWidth; ov.classList.add('in')
   }
@@ -267,10 +256,10 @@ window.__jsUp = true
   function endSeq() { S.mode = 'idle'; say('out'); setTimeout(() => { show('vEnd'); renderEnd(); sfx('j0', { vol: 0.5 }) }, fast() ? 20 : 900) }
   function renderEnd() {
     if (!st) return
-    const u = U(), b = G.bestOf(st.got)
+    const u = U(), b = st.got[st.got.length - 1] || null   // 最後に引いた1枚
     $('#best').innerHTML = ''; $('#best').appendChild(b ? cardEl(b, false) : cardEl({ k: 'tissue' }))
     $('#thumbs').innerHTML = ''
-    for (const g of st.got.slice().sort((x, y) => G.RANK[y.k] - G.RANK[x.k])) { const s = document.createElement('span'); s.textContent = L === 'ja' ? IDOL[g.id].ja : IDOL[g.id].en.split(' ').pop(); s.style.borderColor = PR[g.k].ball; $('#thumbs').appendChild(s) }
+    for (const g of st.got) { const s = document.createElement('span'); s.textContent = L === 'ja' ? IDOL[g.id].ja : IDOL[g.id].en.split(' ').pop(); s.style.borderColor = IDOL[g.id].c; $('#thumbs').appendChild(s) }
     $('#endTis').textContent = (st.got.length ? '' : u.none + '　') + (st.tissue ? fill(u.tissueN, { n: st.tissue }) : '')
     const owned = D.IDOLS.filter(x => save.own[x.id]).length
     $('#eSum').textContent = fill(u.got, { a: D.IDOLS.length, b: owned })
@@ -278,24 +267,23 @@ window.__jsUp = true
   $('#bStart').onclick = start
   $('#bAgain').onclick = start
   $('#bPost').onclick = () => {
-    const b = st && G.bestOf(st.got), u = U()
-    const t = b ? fill(u.share, { r: (L === 'ja' ? PR[b.k].ja + 'の' + IDOL[b.id].ja : PR[b.k].en + ' ' + IDOL[b.id].en) }) : fill(u.shareNone, { n: st ? st.tissue : 0 })
+    const b = st && st.got[st.got.length - 1], u = U()
+    const t = b ? fill(u.share, { r: L === 'ja' ? IDOL[b.id].ja + 'さん' : IDOL[b.id].en }) : fill(u.shareNone, { n: st ? st.tissue : 0 })
     window.open('https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent('https://tom3games.github.io/gravure-garapon/'), '_blank', 'noopener')
   }
 
   // ---- 図鑑 ----
   function renderZukan() {
     const g = $('#zGrid'); g.innerHTML = ''
-    let golds = 0
     for (const x of D.IDOLS) {
-      const o = save.own[x.id], k = G.best(o); if (o && o.gold) golds += o.gold
-      const c = document.createElement('button'); c.className = 'zc ' + (k || 'no')
-      c.innerHTML = `<s></s><i></i><small></small>`; c.querySelector('s').textContent = k ? (L === 'ja' ? PR[k].ja : PR[k].en) : ''
+      const o = save.own[x.id], k = o && o.card ? 'got' : null
+      const c = document.createElement('button'); c.className = 'zc ' + (k || 'no'); if (k) { c.style.borderColor = x.c }
+      c.innerHTML = `<s></s><i></i><small></small>`; c.querySelector('s').textContent = k ? '×' + o.card : ''; if (k) c.querySelector('s').style.background = x.c
       c.querySelector('i').textContent = L === 'ja' ? x.ja : x.en; c.querySelector('small').textContent = k ? '@' + x.h : U().locked
       if (k) c.onclick = () => openCard({ id: x.id, k }, false, true)
       g.appendChild(c)
     }
-    $('#zCount').innerHTML = ''; const a = document.createElement('div'); a.textContent = fill(U().got, { a: D.IDOLS.length, b: D.IDOLS.filter(x => save.own[x.id]).length }); const b = document.createElement('div'); b.textContent = fill(U().golds, { n: golds }); $('#zCount').append(a, b)
+    $('#zCount').innerHTML = ''; const a = document.createElement('div'); a.textContent = fill(U().got, { a: D.IDOLS.length, b: D.IDOLS.filter(x => save.own[x.id]).length }); $('#zCount').append(a)
   }
   let zFrom = 'vTitle'
   $('#bZukan').onclick = () => { zFrom = 'vTitle'; sfx('place', { vol: 0.5 }); show('vZukan'); renderZukan() }

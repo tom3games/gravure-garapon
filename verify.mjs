@@ -74,9 +74,9 @@ await t('掲載: 全員に公式アカウントとポストがあり、取り下
   const r = await p.evaluate(() => ({ bad: gg.D.IDOLS.filter(x => !/^\w+$/.test(x.h) || !/^\d{15,20}$/.test(x.post)).length, td: document.querySelector('#takedown').textContent, vis: !!document.querySelector('#takedown').offsetParent, imgs: document.querySelectorAll('img[src*="img/"]').length }))
   expect(r.bad === 0 && /@ktomo_dev/.test(r.td) && /DM/.test(r.td) && r.vis && r.imgs === 0, JSON.stringify(r)); return r.td
 })
-await t('確率: 10万回で各色が表の割合どおり・カードは全員に散らばる', async () => {
+await t('確率: ティッシュ30%・カード70%・カードは全員に同じだけ散らばる（格付けなし）', async () => {
   const r = await p.evaluate(() => { const st = gg.G.newRound(11); const c = {}, who = {}; for (let i = 0; i < 100000; i++) { st.tickets = 5; const o = gg.G.draw(st, false); for (const b of o.balls) { c[b.k] = (c[b.k] || 0) + 1; if (b.id) who[b.id] = (who[b.id] || 0) + 1 } } return { c, n: Object.keys(who).length, min: Math.min(...Object.values(who)), max: Math.max(...Object.values(who)) } })
-  const want = { tissue: 30, n: 40, holo: 20, sign: 8, gold: 2 }
+  const want = { tissue: 30, card: 70 }
   for (const k in want) expect(Math.abs(r.c[k] / 1000 - want[k]) < want[k] * 0.08 + 0.3, k + ' ' + r.c[k])
   expect(r.n === 9 && r.max / r.min < 1.15, JSON.stringify(r)); return r.c
 })
