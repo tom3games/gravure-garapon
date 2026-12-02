@@ -22,7 +22,7 @@ async function open(browser, opts = {}, q = '', keep = false) {
   await muteContext(ctx)
   if (!keep) await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('k')) { localStorage.clear(); sessionStorage.setItem('k', 1) } } catch (e) {} })
   const p = await ctx.newPage(); p.errs = []
-  p.on('pageerror', e => p.errs.push('pageerror ' + e.message))
+  p.on('pageerror', e => { if (/platform.twitter.com|widgets.js/.test(e.stack || '')) { p.xerrs = (p.xerrs || 0) + 1; return } p.errs.push('pageerror ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')) })
   p.on('console', m => { if (m.type() === 'error') p.errs.push('console ' + m.text()) })
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)|(^https:\/\/([a-z0-9-]+\.)*(x\.com|twimg\.com|twitter\.com)\/)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
   await p.goto(URL0 + q); await p.waitForFunction(() => window.__ggReady, null, { timeout: 15000 }); await p.waitForTimeout(300)
@@ -74,11 +74,13 @@ await t('掲載: 全員に公式アカウントとポストがあり、取り下
   const r = await p.evaluate(() => ({ bad: gg.D.IDOLS.filter(x => !/^\w+$/.test(x.h) || !/^\d{15,20}$/.test(x.post)).length, td: document.querySelector('#takedown').textContent, vis: !!document.querySelector('#takedown').offsetParent, imgs: document.querySelectorAll('img[src*="img/"]').length }))
   expect(r.bad === 0 && /@ktomo_dev/.test(r.td) && /DM/.test(r.td) && r.vis && r.imgs === 0, JSON.stringify(r)); return r.td
 })
-await t('確率: ティッシュ30%・カード70%・カードは全員に同じだけ散らばる（格付けなし）', async () => {
-  const r = await p.evaluate(() => { const st = gg.G.newRound(11); const c = {}, who = {}; for (let i = 0; i < 100000; i++) { st.tickets = 5; const o = gg.G.draw(st, false); for (const b of o.balls) { c[b.k] = (c[b.k] || 0) + 1; if (b.id) who[b.id] = (who[b.id] || 0) + 1 } } return { c, n: Object.keys(who).length, min: Math.min(...Object.values(who)), max: Math.max(...Object.values(who)) } })
-  const want = { tissue: 30, card: 70 }
-  for (const k in want) expect(Math.abs(r.c[k] / 1000 - want[k]) < want[k] * 0.08 + 0.3, k + ' ' + r.c[k])
-  expect(r.n === 9 && r.max / r.min < 1.15, JSON.stringify(r)); return r.c
+await t('確率: 玉はどれもカード（ティッシュ無し）・全員に同じだけ散らばる（格付けなし）', async () => {
+  const r = await p.evaluate(() => { const st = gg.G.newRound(11); const c = {}, who = {}; for (let i = 0; i < 100000; i++) { st.tickets = 5; const o = gg.G.draw(st, false); for (const b of o.balls) { c[b.k] = (c[b.k] || 0) + 1; if (b.id) who[b.id] = (who[b.id] || 0) + 1 } } return { c, n: Object.keys(who).length, all: gg.D.IDOLS.length, min: Math.min(...Object.values(who)), max: Math.max(...Object.values(who)) } })
+  expect(Object.keys(r.c).join() === 'card' && r.n === r.all && r.all >= 25 && r.max / r.min < 1.25, JSON.stringify(r)); return r
+})
+await t('景品の表・ぐるぐるの文字・ティッシュが無い／トップの3枚に写真が出る', async () => {
+  const r = await p.evaluate(async () => { const f = [...document.querySelectorAll('#fan i')]; const ok = await Promise.all(f.map(i => new Promise(res => { const u = getComputedStyle(i).backgroundImage.match(/url\("?(.*?)"?\)/); if (!u) return res(false); const im = new Image(); im.onload = () => res(im.naturalWidth > 100); im.onerror = () => res(false); im.src = u[1] }))); return { poster: !!document.querySelector('#poster'), rates: !!document.querySelector('#rates'), hint: document.querySelector('#hint').textContent, tis: document.body.innerHTML.includes('ティッシュ'), fan: ok } })
+  expect(!r.poster && !r.rates && r.hint === '' && !r.tis && r.fan.length === 3 && r.fan.every(Boolean), JSON.stringify(r)); return r
 })
 await t('2個出し: 半分は見つかって券が余分に減り、玉は1つ。見つからなければ2つ', async () => {
   const r = await p.evaluate(() => { let caught = 0, pass = 0, bad = 0; for (let s = 1; s <= 2000; s++) { const st = gg.G.newRound(s); const o = gg.G.draw(st, true); if (o.caught) { caught++; if (o.balls.length !== 1 || st.tickets !== 8) bad++ } else { pass++; if (o.balls.length !== 2 || st.tickets !== 9) bad++ } } return { caught, pass, bad } })
@@ -103,6 +105,11 @@ await t('指で円を描いて回すと玉が1つ出て、受け皿に落ち、�
   await p.waitForSelector('#cardOv:not([hidden])', { timeout: 10000 })
   const r = await p.evaluate(() => ({ spins: gg.st.spins, t: gg.st.tickets, ball: gg.S.balls.length, inTray: gg.S.balls.every(b => b.y > gg.M.cy + gg.M.R), drops: gg.played.drop }))
   expect(r.spins === 1 && r.t === 9 && r.ball >= 1 && r.inTray, JSON.stringify(r)); return r
+})
+await t('めくる演出: 裏が震える → 光って名前 → 表（ボタンは表が出てから）', async () => {
+  const seen = await p.evaluate(async () => { const o = document.querySelector('#cardOv'), s = []; const t0 = performance.now(); while (performance.now() - t0 < 2600) { const k = o.className + (document.querySelector('#flash').classList.contains('go') ? '+flash' : '') + (!document.querySelector('#banner').hidden ? '+name:' + document.querySelector('#banner').textContent : '') + (getComputedStyle(document.querySelector('#bNext')).visibility === 'hidden' ? '+nobtn' : ''); if (s[s.length - 1] !== k) s.push(k); await new Promise(r => setTimeout(r, 50)) } return s })
+  const j = seen.join(' | ')
+  expect(/pack.*nobtn/.test(j) && /pop\+flash\+name:\S+/.test(j) && /open in/.test(seen[seen.length - 1]) && !/nobtn/.test(seen[seen.length - 1]), j); return seen.length + '段'
 })
 await t('札の中に本人の X のポストが埋め込まれて出る（ログインなし）', async () => {
   await p.waitForFunction(() => { const c = document.querySelector('#cardBox'); return c.querySelector('.tissue') || c.querySelector('iframe[id^="twitter-widget"]') || c.querySelector('.fail') }, null, { timeout: 20000 })
@@ -133,6 +140,8 @@ await t('図鑑: 持っている子は名前と写真・持っていない子は
   await p.click('#bZukan2'); await p.waitForTimeout(300)
   const r = await p.evaluate(() => ({ cells: document.querySelectorAll('.zc').length, n: gg.D.IDOLS.length, own: document.querySelectorAll('.zc:not(.no)').length, lock: [...document.querySelectorAll('.zc.no small')].every(x => x.textContent === '？？？'), want: Object.keys(gg.own).length }))
   expect(r.cells === r.n && r.own === r.want && r.lock, JSON.stringify(r))
+  const ov = await p.evaluate(() => { const rs = [...document.querySelectorAll('.zc')].map(e => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], c = rs[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) n++ } return n })
+  expect(ov === 0, 'マスの重なり ' + ov)
   await p.click('.zc:not(.no)'); await p.waitForSelector('#cardOv:not([hidden])'); const b = await p.textContent('#bNext'); await p.click('#bNext'); expect(b === 'とじる', b)
 })
 await t('集めたカードは開き直しても残る', async () => {

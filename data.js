@@ -1,23 +1,40 @@
 // グラドル福引: 文言とデータ。ブラウザでも node でも読める（globalThis.GG_DATA）
 // グラドルは実在。カードの中身は本人の X の公式ポストの埋め込み
 ;(function (root) {
-  // 玉の色 = カードの刷り。p は出る割合（%）。白はハズレでポケットティッシュ
+  // 玉はどれもカード（ハズレのティッシュは無し・2026-12-03 本人）。玉の色 = その人の色
   const PRINTS = [
-    { k: 'tissue', ball: '#f3efe6', rim: '#c9c2b2', p: 30, ja: 'ハズレ（ティッシュ）', en: 'Miss (tissues)', bj: '白', be: 'White' },
-    { k: 'card', ball: '#e8577d', rim: '#a3304f', p: 70, ja: 'カード', en: 'Card', bj: '色つき', be: 'Colored' },
+    { k: 'card', ball: '#e8577d', rim: '#a3304f', p: 100, ja: 'カード', en: 'Card', bj: '色つき', be: 'Colored' },
   ]
   // グラドル（実在）。本人（菊地姫奈さんだけ写真集の公式）の X の公式ポストを埋め込む。写真・動画はこちらに置かない
-  // 全員20歳以上（Wikipedia の生年月日で確認・2026-12-03）。取り下げの依頼が来たらこの表から外す
+  // 投稿は本人が写った水着・ランジェリーのグラビア写真（2026-12-03 本人「これは絶対」）。全員20歳以上（Wikipedia の生年月日で確認・2026-12-03）。取り下げの依頼が来たらこの表から外す
   const IDOLS = [
-    { id: 'aika', c: '#e8577d', ja: '沢口愛華', en: 'Aika Sawaguchi', h: 'sawa_aika827', post: '1954001444530794648' },
-    { id: 'hina', c: '#f29e4c', ja: '菊地姫奈', en: 'Hina Kikuchi', h: 'hina_third', post: '1902275276744073490', by: 'book' },
-    { id: 'runa', c: '#7c6cd9', ja: '豊田ルナ', en: 'Runa Toyoda', h: 'Runa_Toyoda0717', post: '2062883575108911319' },
-    { id: 'rio', c: '#3fae8c', ja: '寺本莉緒', en: 'Rio Teramoto', h: 'teramoto_rio', post: '1434425925572038659' },
-    { id: 'enako', c: '#4a90d9', ja: 'えなこ', en: 'Enako', h: 'enako_cos', post: '2086762256730394764' },
-    { id: 'hikaru', c: '#d64545', ja: '青山ひかる', en: 'Hikaru Aoyama', h: 'hikaru06kon', post: '2104166563968594249' },
-    { id: 'tomomi', c: '#8bbf3f', ja: '森咲智美', en: 'Tomomi Morisaki', h: 'p_tomo0812', post: '1838373892882338163' },
-    { id: 'ai', c: '#2bb3c0', ja: '篠崎愛', en: 'Ai Shinozaki', h: 'shinozakiai_226', post: '1529711897389346816' },
-    { id: 'fumina', c: '#b0683a', ja: '鈴木ふみ奈', en: 'Fumina Suzuki', h: 'suzukifumina', post: '2126590275002982798' },
+    { id: 'hina', c: '#30ce5e', ja: '菊地姫奈', en: 'Hina Kikuchi', h: 'hina_third', post: '1901410448786010217', by: 'book' },
+    { id: 'runa', c: '#8c30ce', ja: '豊田ルナ', en: 'Runa Toyoda', h: 'Runa_Toyoda0717', post: '2062883575108911319' },
+    { id: 'enako', c: '#30b4ce', ja: 'えなこ', en: 'Enako', h: 'enako_cos', post: '2086762256730394764' },
+    { id: 'hikaru', c: '#ce3085', ja: '青山ひかる', en: 'Hikaru Aoyama', h: 'hikaru06kon', post: '2104166563968594249' },
+    { id: 'fumina', c: '#ce6530', ja: '鈴木ふみ奈', en: 'Fumina Suzuki', h: 'suzukifumina', post: '2126590275002982798' },
+    { id: 'sayaka', c: '#30ce93', ja: '都丸紗也華', en: 'Sayaka Tomaru', h: 'tmr_syk_', post: '1745754880088887573' },
+    { id: 'yuno', c: '#c130ce', ja: '大原優乃', en: 'Yuno Ohara', h: 'Yuno__official', post: '1599371028006076416' },
+    { id: 'nana', c: '#adce30', ja: '浅川梨奈', en: 'Nana Asakawa', h: 'ASAKAWA_NANA__7', post: '1533320041420439553' },
+    { id: 'momoka', c: '#307fce', ja: '石田桃香', en: 'Momoka Ishida', h: 'ishidamomoka', post: '1338798218482647040' },
+    { id: 'rioy', c: '#ce3051', ja: '吉田莉桜', en: 'Rio Yoshida', h: 'r5i6o7', post: '1493509968162557952' },
+    { id: 'rina', c: '#30ce3d', ja: '橋本梨菜', en: 'Rina Hashimoto', h: 'rinasketch', post: '1577292084234817536' },
+    { id: 'minori', c: '#ce9a30', ja: '犬童美乃梨', en: 'Minori Inudo', h: 'minorin565656', post: '1566344791092121600' },
+    { id: 'asuka', c: '#30cec8', ja: '岸明日香', en: 'Asuka Kishi', h: 'asupons02', post: '1544141049487978496' },
+    { id: 'risa', c: '#ce30a6', ja: '雪平莉左', en: 'Risa Yukihira', h: 'risa_yukihira', post: '1544547988449550336' },
+    { id: 'nitori', c: '#78ce30', ja: '似鳥沙也加', en: 'Sayaka Nitori', h: 'nitori_sayaka', post: '1700101661254193404' },
+    { id: 'nashiko', c: '#304ace', ja: '桃月なしこ', en: 'Nashiko Momotsuki', h: 'nashiko_cos', post: '2076506850888188253' },
+    { id: 'kanami', c: '#ce4430', ja: '高崎かなみ', en: 'Kanami Takasaki', h: 'Kanami_Takasaki', post: '1661348480932282370' },
+    { id: 'nanase', c: '#30ce72', ja: '七瀬なな', en: 'Nana Nanase', h: 'nna_nanase', post: '2122845363308818715' },
+    { id: 'airi', c: '#a030ce', ja: '清水あいり', en: 'Airi Shimizu', h: 'airishimizu', post: '2046907260769902620' },
+    { id: 'ayana', c: '#cece30', ja: '西永彩奈', en: 'Ayana Nishinaga', h: 'nishinagaayana', post: '1727824406859370957' },
+    { id: 'nanoka', c: '#309fce', ja: '菜乃花', en: 'Nanoka', h: 'nnk_77', post: '1664786113649672194' },
+    { id: 'kuriemi', c: '#ce3071', ja: 'くりえみ', en: 'Kuriemi', h: 'kurita__emi', post: '1883434346704724344' },
+    { id: 'yuuna', c: '#43ce30', ja: '池田ゆうな', en: 'Yuuna Ikeda', h: 'yuuna_ikeda', post: '1544315434949918721' },
+    { id: 'kei', c: '#4b30ce', ja: '風吹ケイ', en: 'Kei Fubuki', h: 'kei_fubuki_', post: '1681952926154235905' },
+    { id: 'takara', c: '#ce7930', ja: '鈴木聖', en: 'Takara Suzuki', h: 'takara_suzuki', post: '1589867797110476800' },
+    { id: 'toomi', c: '#30cea7', ja: '十味', en: 'Toomi', h: 'toomi_nico', post: '2046725669602898266' },
+    { id: 'yurina', c: '#ce30c7', ja: '柳ゆり菜', en: 'Yurina Yanagi', h: 'Yngyrn0419', post: '1459068963942383616' },
   ]
   // 係のおばちゃんのひとこと
   const STAFF = {
@@ -44,8 +61,8 @@
   }
   const UI = {
     ja: {
-      t1: 'グラドル', t2: '福引', sub: 'ガラポンを指でぐるぐる。グラドルのカードを集める。', start: '福引をひく', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: '玉を数えています',
-      how: ['ガラポンのハンドルを、指でぐるぐる回す', '1周半ほど回すと玉が1つ出る。色つきの玉ならグラドルのカード。玉の色で誰が出たか分かる', '勢いよく回すと、玉が2個出ることがある。係の人に見つからなければ2枚もらえる。見つかると券を1枚没収', '券は10枚。白い玉はポケットティッシュ'],
+      t1: 'グラドル', t2: '福引', sub: 'ガラポンを回して、グラドルのカードを集める。', start: '福引をひく', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: '玉を数えています',
+      how: ['ガラポンのハンドルを、指で円を描いて回す', '1周半ほど回すと玉が1つ出る。玉はどれもグラドルのカード。玉の色で誰が出たか分かる', '勢いよく回すと、玉が2個出ることがある。係の人に見つからなければ2枚もらえる。見つかると券を1枚没収', '券は10枚'],
       note: 'カードの写真・動画は、ご本人の X の公式ポストを埋め込んで表示しています。',
       takedown: '掲載中のご本人・関係者の方で取り下げをご希望の場合は、X（@ktomo_dev）の DM へご連絡ください。すぐに外します。', viewPost: 'X で見る', follow: 'フォローする', loadingPost: 'ポストを読み込み中', failPost: 'ポストを表示できませんでした', bookBy: '写真集の公式アカウント', tickets: '券', next: '次を回す', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の福引', again: 'もう一回', other: '他のバカゲーも遊ぶ', tissueN: 'ポケットティッシュ ×{n}', none: 'カードは出ませんでした',
@@ -55,7 +72,7 @@
     },
     en: {
       t1: 'Gravure Idol', t2: 'Lottery', sub: 'Spin the lottery drum with your finger and collect gravure idol cards.', start: 'Draw', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Counting the balls',
-      how: ['Turn the handle of the lottery drum round and round with your finger', 'About one and a half turns drops a ball. A colored ball is an idol card. The color tells you who', 'Spin hard and two balls may drop. If the staff does not notice, you get both. If she does, she takes a ticket', 'You have 10 tickets. A white ball means pocket tissues'],
+      how: ['Turn the handle of the lottery drum round and round with your finger', 'About one and a half turns drops a ball. Every ball is an idol card. The color tells you who', 'Spin hard and two balls may drop. If the staff does not notice, you get both. If she does, she takes a ticket', 'You have 10 tickets'],
       note: 'Photos and videos are official X posts by the idols themselves, shown with the X embed.',
       takedown: 'If you are featured here (or represent someone who is) and want to be removed, DM @ktomo_dev on X. We will remove it right away.', viewPost: 'View on X', follow: 'Follow', loadingPost: 'Loading post', failPost: 'Could not show the post', bookBy: 'Official photobook account', tickets: 'Tickets', next: 'Spin again', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s draw', again: 'Play again', other: 'More silly games', tissueN: 'Pocket tissues x{n}', none: 'No cards this time',

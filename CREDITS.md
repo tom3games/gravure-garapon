@@ -11,7 +11,6 @@
 - snd/bell_ding1.mp3: Bell dings/chimes / PWL / CC0
 - snd/bell_ding3.mp3: Bell dings/chimes / PWL / CC0
 - snd/bell_02.mp3: 100 CC0 SFX / rubberduck / CC0
-- snd/tissue.mp3（1.4秒に切り出し）: File:Cereal raisin bran.ogg / chocoholic / Public domain
 - snd/crowd.mp3: Crowd Shouting/Speaking Ambience / StarNinjas / CC0
 - snd/applause.mp3（6秒に切り出し）: Applause in a large hall or church / eXpl0it3r / CC0
 - snd/jingles_SAX00.mp3: 85 Short music jingles / Kenney / CC0

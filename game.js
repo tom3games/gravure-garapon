@@ -23,7 +23,7 @@ window.__jsUp = true
   Snd.def({
     rattle: ['snd/dice-shake-1.mp3', 'snd/dice-shake-2.mp3', 'snd/dice-shake-3.mp3'], drop: ['snd/die-throw-1.mp3', 'snd/die-throw-2.mp3', 'snd/dice-throw-1.mp3'],
     card: ['snd/card-slide-1.mp3', 'snd/card-slide-2.mp3'], open: 'snd/cards-pack-open-1.mp3', place: 'snd/card-place-1.mp3',
-    bell: 'snd/bell_02.mp3', chime: ['snd/bell_ding1.mp3', 'snd/bell_ding3.mp3'], tissue: 'snd/tissue.mp3', clap: 'snd/applause.mp3',
+    bell: 'snd/bell_02.mp3', chime: ['snd/bell_ding1.mp3', 'snd/bell_ding3.mp3'], clap: 'snd/applause.mp3',
     j0: 'snd/jingles_SAX00.mp3', j3: 'snd/jingles_SAX03.mp3', jp: 'snd/jingles_PIZZA07.mp3',
   })
   const played = {}
@@ -40,11 +40,7 @@ window.__jsUp = true
     $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#bZukan2').textContent = u.zukan
     $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note; $('#takedown').textContent = u.takedown
     $('#howBody').innerHTML = ''; for (const s of u.how) { const p = document.createElement('p'); p.textContent = s; $('#howBody').appendChild(p) }
-    $('#rates').innerHTML = D.PRINTS.map(p => `<div><s style="background:${p.k === 'card' ? 'conic-gradient(' + D.IDOLS.map(x => x.c).join(',') + ')' : p.ball}"></s>${L === 'ja' ? p.ja : p.en}<br>${p.p}%</div>`).join('')
-    $('#credits').textContent = (L === 'ja' ? '音: ' : 'Sounds: ') + 'Kenney, PWL, rubberduck, StarNinjas, eXpl0it3r (CC0), chocoholic (Public domain)'
-    $('#pT').textContent = L === 'ja' ? '景品' : 'Prizes'
-    $('#poster').querySelectorAll('div').forEach(x => x.remove())
-    for (const x of D.IDOLS.concat([{ c: D.PRINTS[0].ball, ja: 'ティッシュ', en: 'Tissues' }])) { const d = document.createElement('div'); d.innerHTML = `<s style="background:${x.c}"></s>`; d.append(L === 'ja' ? x.ja : x.en); $('#poster').appendChild(d) }
+    $('#credits').textContent = (L === 'ja' ? '音: ' : 'Sounds: ') + 'Kenney, PWL, rubberduck, StarNinjas, eXpl0it3r (CC0)'
     $('#staff').dataset.who = L === 'ja' ? '係のおばちゃん' : 'Lottery staff'
     $('#tkL').textContent = u.tickets; $('#eT').textContent = u.endTitle; $('#bAgain').textContent = u.again; $('#bOther').textContent = u.other
     $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#loadT').textContent = u.load
@@ -124,7 +120,7 @@ window.__jsUp = true
     c.restore()
     // 玉
     for (const b of S.balls) {
-      const p = b.k === 'tissue' ? PR.tissue : { ball: IDOL[b.b.id].c, rim: 'rgba(0,0,0,.45)' }, r = b.r
+      const p = { ball: IDOL[b.b.id].c, rim: 'rgba(0,0,0,.45)' }, r = b.r
       c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(b.x + 2, M.trayY - 1, r, r * 0.35, 0, 0, Math.PI * 2); if (b.y > M.trayY - R * 0.5) c.fill()
       const bg2 = c.createRadialGradient(b.x - r * 0.35, b.y - r * 0.4, r * 0.1, b.x, b.y, r); bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.25, p.ball); bg2.addColorStop(1, p.rim)
       c.fillStyle = bg2; c.beginPath(); c.arc(b.x, b.y, r, 0, Math.PI * 2); c.fill()
@@ -196,12 +192,10 @@ window.__jsUp = true
   function nextCard() {
     const b = queue.shift()
     if (!b) { S.balls = []; if (st.tickets <= 0) return endSeq(); S.mode = 'spin'; say('hi'); return }
-    say(b.k === 'tissue' ? 'tissue' : 'card')
+    say('card')
     const isNew = G.add(save.own, b); store()
-    // カードはどれも同じ鳴り方（人に順位を付けない）
-    if (b.k === 'tissue') sfx('tissue', { vol: 0.8 })
-    else { ring(5); sfx('card', { vol: 0.8, delay: 0.35 }); sfx('j0', { vol: 0.5, delay: 0.45 }) }
-    setTimeout(() => openCard(b, isNew, false), fast() ? 10 : b.k === 'tissue' ? 350 : 700)
+    sfx('card', { vol: 0.8 })
+    setTimeout(() => openCard(b, isNew, false), fast() ? 10 : 250)
   }
 
   // ---- カード ----
@@ -225,25 +219,45 @@ window.__jsUp = true
   }
   function cardEl(b, isNew, mini) {
     const u = U()
-    if (b.k === 'tissue') { const t = document.createElement('div'); t.className = 'tissue'; t.innerHTML = `<b></b><small></small>`; t.querySelector('b').textContent = u.tissueName; t.querySelector('small').textContent = u.tissueAd; return t }
     const x = IDOL[b.id], el = document.createElement('div'); el.className = 'card' + (mini ? ' mini' : ''); el.style.background = x.c
     el.innerHTML = `<div class="hd"><b></b><a class="hl" target="_blank" rel="noopener"></a></div><div class="emb"></div>`
     el.querySelector('.hd b').textContent = L === 'ja' ? x.ja : x.en
     const hl = el.querySelector('.hl'); hl.textContent = '@' + x.h + (x.by === 'book' ? '（' + u.bookBy + '）' : ''); hl.href = 'https://x.com/' + x.h
-    if (isNew) { const n = document.createElement('div'); n.className = 'new'; n.textContent = u.newTag; el.appendChild(n) }
+    if (isNew) { const n = document.createElement('span'); n.className = 'new'; n.textContent = u.newTag; el.querySelector('.hd').appendChild(n) }
     if (!mini) embed(el.querySelector('.emb'), x)
     else { const a = document.createElement('a'); a.className = 'see'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.viewPost; el.querySelector('.emb').appendChild(a) }
     return el
   }
   let viewOnly = false
+  // めくる演出（オリパ風）: 裏のカードが震えて光が溜まる → 白く光って弾ける → 名前 → 表。どの人も同じ演出（順位を付けない）
+  // 光と粒はカードの外と裏だけ。ポストが出た後は外枠の光だけで、ポストの上には何も重ねない
+  let revealT = []
+  function burst(c) {
+    const bx = $('#burst'); bx.innerHTML = ''
+    for (let i = 0; i < 28; i++) { const p = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 200; p.style.setProperty('--x', Math.cos(a) * r + 'px'); p.style.setProperty('--y', Math.sin(a) * r + 'px'); p.style.setProperty('--d', (0.5 + Math.random() * 0.5).toFixed(2) + 's'); p.style.background = i % 3 ? '#fff6c8' : c; bx.appendChild(p) }
+    bx.classList.remove('go'); void bx.offsetWidth; bx.classList.add('go')
+  }
   function openCard(b, isNew, view) {
     viewOnly = view
-    const box = $('#cardBox'); box.innerHTML = ''; box.appendChild(cardEl(b, isNew))
-    $('#cardCap').textContent = view || b.k !== 'tissue' ? '' : (L === 'ja' ? '白の玉' : 'White ball')
-    $('#bNext').textContent = view ? U().close : queue.length ? U().next : st.tickets > 0 ? U().next : U().toEnd
-    const ov = $('#cardOv'); ov.hidden = false; ov.classList.remove('in'); void ov.offsetWidth; ov.classList.add('in')
+    revealT.forEach(clearTimeout); revealT = []
+    const x = IDOL[b.id], ov = $('#cardOv'), box = $('#cardBox'), nx = $('#bNext')
+    box.innerHTML = ''; const card = cardEl(b, isNew); box.appendChild(card)
+    ov.style.setProperty('--c', x.c)
+    nx.textContent = view ? U().close : queue.length ? U().next : st.tickets > 0 ? U().next : U().toEnd
+    ov.hidden = false
+    if (view) { ov.className = 'open'; return }
+    const T = fast() ? 0.02 : 1
+    ov.className = 'pack'; const bk = document.createElement('div'); bk.className = 'back'; bk.innerHTML = '<b>福</b>'; box.appendChild(bk)
+    sfx('rattle', { vol: 0.35 })
+    revealT.push(setTimeout(() => {
+      ov.className = 'pop'; burst(x.c)
+      const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go')
+      const bn = $('#banner'); bn.textContent = L === 'ja' ? x.ja : x.en; bn.style.setProperty('--c', x.c); bn.hidden = false; bn.classList.remove('go'); void bn.offsetWidth; bn.classList.add('go')
+      sfx('open', { vol: 0.9 }); ring(7, 0.6); sfx('chime', { vol: 0.55, delay: 0.15 }); sfx('j0', { vol: 0.5, delay: 0.5 })
+    }, 1000 * T))
+    revealT.push(setTimeout(() => { $('#banner').hidden = true; bk.remove(); ov.className = 'open in' }, 1900 * T))
   }
-  $('#bNext').onclick = () => { if ($('#cardOv').hidden) return; $('#cardOv').hidden = true; sfx('place', { vol: 0.4 }); if (viewOnly) return; nextCard() }
+  $('#bNext').onclick = () => { if ($('#cardOv').hidden || !/open/.test($('#cardOv').className)) return; $('#cardOv').hidden = true; sfx('place', { vol: 0.4 }); if (viewOnly) return; nextCard() }
 
   // ---- 遊ぶ・結果 ----
   function start() {
@@ -251,16 +265,16 @@ window.__jsUp = true
     st = G.newRound(Number(Q.get('seed')) || (Date.now() % 1e9))
     S.mode = 'spin'; S.cum = 0; S.w = 0; S.balls = []
     show('vPlay'); tickets(); say('hi')
-    if (!S.hinted) { $('#hint').textContent = U().spinHint; $('#hint').hidden = false; $('#finger').hidden = false }
+    if (!S.hinted) $('#finger').hidden = false
   }
   function endSeq() { S.mode = 'idle'; say('out'); setTimeout(() => { show('vEnd'); renderEnd(); sfx('j0', { vol: 0.5 }) }, fast() ? 20 : 900) }
   function renderEnd() {
     if (!st) return
     const u = U(), b = st.got[st.got.length - 1] || null   // 最後に引いた1枚
-    $('#best').innerHTML = ''; $('#best').appendChild(b ? cardEl(b, false) : cardEl({ k: 'tissue' }))
+    $('#best').innerHTML = ''; if (b) $('#best').appendChild(cardEl(b, false))
     $('#thumbs').innerHTML = ''
     for (const g of st.got) { const s = document.createElement('span'); s.textContent = L === 'ja' ? IDOL[g.id].ja : IDOL[g.id].en.split(' ').pop(); s.style.borderColor = IDOL[g.id].c; $('#thumbs').appendChild(s) }
-    $('#endTis').textContent = (st.got.length ? '' : u.none + '　') + (st.tissue ? fill(u.tissueN, { n: st.tissue }) : '')
+    $('#endTis').textContent = st.got.length ? '' : u.none
     const owned = D.IDOLS.filter(x => save.own[x.id]).length
     $('#eSum').textContent = fill(u.got, { a: D.IDOLS.length, b: owned })
   }
@@ -268,7 +282,7 @@ window.__jsUp = true
   $('#bAgain').onclick = start
   $('#bPost').onclick = () => {
     const b = st && st.got[st.got.length - 1], u = U()
-    const t = b ? fill(u.share, { r: L === 'ja' ? IDOL[b.id].ja + 'さん' : IDOL[b.id].en }) : fill(u.shareNone, { n: st ? st.tissue : 0 })
+    const t = b ? fill(u.share, { r: L === 'ja' ? IDOL[b.id].ja + 'さん' : IDOL[b.id].en }) : U().t1 + U().t2
     window.open('https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent('https://tom3games.github.io/gravure-garapon/'), '_blank', 'noopener')
   }
 
