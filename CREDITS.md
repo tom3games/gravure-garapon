@@ -1,0 +1,19 @@
+- snd/dice-shake-1.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/dice-shake-2.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/dice-shake-3.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/dice-throw-1.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/die-throw-1.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/die-throw-2.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/card-slide-1.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/card-slide-2.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/cards-pack-open-1.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/card-place-1.mp3: 54 Casino sound effects (cards, dice, chips) / Kenney / CC0
+- snd/bell_ding1.mp3: Bell dings/chimes / PWL / CC0
+- snd/bell_ding3.mp3: Bell dings/chimes / PWL / CC0
+- snd/bell_02.mp3: 100 CC0 SFX / rubberduck / CC0
+- snd/tissue.mp3（1.4秒に切り出し）: File:Cereal raisin bran.ogg / chocoholic / Public domain
+- snd/crowd.mp3: Crowd Shouting/Speaking Ambience / StarNinjas / CC0
+- snd/applause.mp3（6秒に切り出し）: Applause in a large hall or church / eXpl0it3r / CC0
+- snd/jingles_SAX00.mp3: 85 Short music jingles / Kenney / CC0
+- snd/jingles_SAX03.mp3: 85 Short music jingles / Kenney / CC0
+- snd/jingles_PIZZA07.mp3: 85 Short music jingles / Kenney / CC0
