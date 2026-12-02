@@ -24,7 +24,7 @@ async function open(browser, opts = {}, q = '', keep = false) {
   const p = await ctx.newPage(); p.errs = []
   p.on('pageerror', e => p.errs.push('pageerror ' + e.message))
   p.on('console', m => { if (m.type() === 'error') p.errs.push('console ' + m.text()) })
-  p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
+  p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)|(^https:\/\/([a-z0-9-]+\.)*(x\.com|twimg\.com|twitter\.com)\/)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
   await p.goto(URL0 + q); await p.waitForFunction(() => window.__ggReady, null, { timeout: 15000 }); await p.waitForTimeout(300)
   return p
 }
@@ -70,11 +70,15 @@ await t('OGP 一式がある・検索に出さない', async () => {
   const r = await p.evaluate(() => ['og:title', 'og:description', 'og:image', 'og:url', 'og:type'].map(k => !!document.querySelector(`meta[property="${k}"]`)).concat(!!document.querySelector('meta[name="twitter:card"]'), /noindex/.test(document.querySelector('meta[name=robots]')?.content || '')))
   expect(r.every(Boolean), JSON.stringify(r))
 })
+await t('掲載: 全員に公式アカウントとポストがあり、取り下げの案内が出ている', async () => {
+  const r = await p.evaluate(() => ({ bad: gg.D.IDOLS.filter(x => !/^\w+$/.test(x.h) || !/^\d{15,20}$/.test(x.post)).length, td: document.querySelector('#takedown').textContent, vis: !!document.querySelector('#takedown').offsetParent, imgs: document.querySelectorAll('img[src*="img/"]').length }))
+  expect(r.bad === 0 && /@ktomo_dev/.test(r.td) && /DM/.test(r.td) && r.vis && r.imgs === 0, JSON.stringify(r)); return r.td
+})
 await t('確率: 10万回で各色が表の割合どおり・カードは全員に散らばる', async () => {
   const r = await p.evaluate(() => { const st = gg.G.newRound(11); const c = {}, who = {}; for (let i = 0; i < 100000; i++) { st.tickets = 5; const o = gg.G.draw(st, false); for (const b of o.balls) { c[b.k] = (c[b.k] || 0) + 1; if (b.id) who[b.id] = (who[b.id] || 0) + 1 } } return { c, n: Object.keys(who).length, min: Math.min(...Object.values(who)), max: Math.max(...Object.values(who)) } })
   const want = { tissue: 30, n: 40, holo: 20, sign: 8, gold: 2 }
   for (const k in want) expect(Math.abs(r.c[k] / 1000 - want[k]) < want[k] * 0.08 + 0.3, k + ' ' + r.c[k])
-  expect(r.n === 12 && r.max / r.min < 1.15, JSON.stringify(r)); return r.c
+  expect(r.n === 9 && r.max / r.min < 1.15, JSON.stringify(r)); return r.c
 })
 await t('2個出し: 半分は見つかって券が余分に減り、玉は1つ。見つからなければ2つ', async () => {
   const r = await p.evaluate(() => { let caught = 0, pass = 0, bad = 0; for (let s = 1; s <= 2000; s++) { const st = gg.G.newRound(s); const o = gg.G.draw(st, true); if (o.caught) { caught++; if (o.balls.length !== 1 || st.tickets !== 8) bad++ } else { pass++; if (o.balls.length !== 2 || st.tickets !== 9) bad++ } } return { caught, pass, bad } })
@@ -100,7 +104,12 @@ await t('指で円を描いて回すと玉が1つ出て、受け皿に落ち、�
   const r = await p.evaluate(() => ({ spins: gg.st.spins, t: gg.st.tickets, ball: gg.S.balls.length, inTray: gg.S.balls.every(b => b.y > gg.M.cy + gg.M.R), drops: gg.played.drop }))
   expect(r.spins === 1 && r.t === 9 && r.ball >= 1 && r.inTray, JSON.stringify(r)); return r
 })
-await p.screenshot({ path: ROOT + '/shots/v-card.png' })
+await t('札の中に本人の X のポストが埋め込まれて出る（ログインなし）', async () => {
+  await p.waitForFunction(() => { const c = document.querySelector('#cardBox'); return c.querySelector('.tissue') || c.querySelector('iframe[id^="twitter-widget"]') || c.querySelector('.fail') }, null, { timeout: 20000 })
+  const r = await p.evaluate(() => { const c = document.querySelector('#cardBox'); return { tissue: !!c.querySelector('.tissue'), ifr: !!c.querySelector('iframe[id^="twitter-widget"]'), fail: !!c.querySelector('.fail'), over: !!c.querySelector('.emb > :not(.twitter-tweet):not(.wait):not(iframe)') } })
+  expect(r.tissue || (r.ifr && !r.fail), JSON.stringify(r)); return r
+})
+await p.waitForTimeout(2500); await p.screenshot({ path: ROOT + '/shots/v-card.png' })
 await t('札が出ている間は回せない', async () => {
   const before = await p.evaluate(() => gg.st.spins); await p.evaluate(() => gg.spin(Math.PI * 4, 6)); await p.waitForTimeout(200)
   expect(before === await p.evaluate(() => gg.st.spins))
@@ -122,8 +131,8 @@ await p.screenshot({ path: ROOT + '/shots/v-end.png' })
 await t('結果画面: もう一回・X・他のバカゲー・図鑑', async () => { const r = await p.evaluate(() => ['#bAgain', '#bPost', '#bOther', '#bZukan2'].map(s => { const e = document.querySelector(s); return !!e && !!e.offsetParent })); expect(r.every(Boolean), JSON.stringify(r)) })
 await t('図鑑: 持っている子は名前と写真・持っていない子は ？？？', async () => {
   await p.click('#bZukan2'); await p.waitForTimeout(300)
-  const r = await p.evaluate(() => ({ cells: document.querySelectorAll('.zc').length, own: document.querySelectorAll('.zc:not(.no)').length, lock: [...document.querySelectorAll('.zc.no i')].every(x => x.textContent === '？？？'), want: Object.keys(gg.own).length }))
-  expect(r.cells === 12 && r.own === r.want && r.lock, JSON.stringify(r))
+  const r = await p.evaluate(() => ({ cells: document.querySelectorAll('.zc').length, n: gg.D.IDOLS.length, own: document.querySelectorAll('.zc:not(.no)').length, lock: [...document.querySelectorAll('.zc.no small')].every(x => x.textContent === '？？？'), want: Object.keys(gg.own).length }))
+  expect(r.cells === r.n && r.own === r.want && r.lock, JSON.stringify(r))
   await p.click('.zc:not(.no)'); await p.waitForSelector('#cardOv:not([hidden])'); const b = await p.textContent('#bNext'); await p.click('#bNext'); expect(b === 'とじる', b)
 })
 await t('集めたカードは開き直しても残る', async () => {
@@ -139,7 +148,7 @@ await t('英語: 題名・遊び方・カードの名前が英語', async () => 
   const q = await open(browser, {}, '?lang=en')
   const a = await q.evaluate(() => [document.querySelector('#bStart').textContent, document.querySelector('#t1').textContent, document.querySelector('#howBody p').textContent])
   await q.evaluate(() => gg.fast(true)); await q.click('#bStart'); await q.evaluate(() => gg.spin(Math.PI * 4, 6)); await q.waitForSelector('#cardOv:not([hidden])', { timeout: 10000 })
-  const c = await q.evaluate(() => document.querySelector('#cardBox').innerText)
+  const c = await q.evaluate(() => (document.querySelector('#cardBox .hd') || document.querySelector('#cardBox')).innerText + ' ' + document.querySelector('#takedown').textContent)
   await q.close(); expect(a[0] === 'Draw' && !/[ぁ-んァ-ン]/.test(a[2]) && !/[ぁ-んァ-ン一-龠]/.test(c), a.join('|') + ' / ' + c)
 })
 

@@ -3,7 +3,7 @@ window.__jsUp = true
 ;(function () {
   const D = window.GG_DATA, G = window.GG
   const $ = s => document.querySelector(s)
-  const V = '?v=2'
+  const V = '?v=3'
   const Q = new URLSearchParams(location.search)
   const KEY = 'gg_v1'
   let save = { own: {}, lang: null, mute: false }
@@ -16,7 +16,6 @@ window.__jsUp = true
   const wait = ms => new Promise(r => setTimeout(r, fast() ? ms * 0.05 : ms))
   const IDOL = Object.fromEntries(D.IDOLS.map(x => [x.id, x]))
   const PR = Object.fromEntries(D.PRINTS.map(x => [x.k, x]))
-  const img = (id, t) => 'img/' + (t ? 't/' : '') + id + '.webp' + V
   const pick = a => a[Math.floor(Math.random() * a.length)]
 
   // ---- 音 ----
@@ -39,7 +38,7 @@ window.__jsUp = true
     const u = U(); document.documentElement.lang = L
     $('#t1').textContent = u.t1; $('#t2').textContent = u.t2; $('#tSub').textContent = u.sub; $('#tSeries').textContent = u.tissueAd
     $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#bZukan2').textContent = u.zukan
-    $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note
+    $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note; $('#takedown').textContent = u.takedown
     $('#howBody').innerHTML = ''; for (const s of u.how) { const p = document.createElement('p'); p.textContent = s; $('#howBody').appendChild(p) }
     $('#rates').innerHTML = D.PRINTS.map(p => `<div><s style="background:${p.ball}"></s>${L === 'ja' ? p.bj : p.be}<br>${L === 'ja' ? p.ja : p.en}<br>${p.p}%</div>`).join('')
     $('#credits').textContent = (L === 'ja' ? '音: ' : 'Sounds: ') + 'Kenney, PWL, rubberduck, StarNinjas, eXpl0it3r (CC0), chocoholic (Public domain)'
@@ -215,19 +214,35 @@ window.__jsUp = true
   }
 
   // ---- カード ----
-  function cardEl(b, isNew) {
+  // 中身は本人の X の公式ポストの埋め込み（widgets.js）。刷りの色や光は外枠にだけ付け、ポストの上には何も重ねない
+  let twP = null
+  function twttr() {
+    if (twP) return twP
+    twP = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://platform.twitter.com/widgets.js'; sc.async = true; sc.charset = 'utf-8'; sc.onload = () => res(window.twttr || null); sc.onerror = () => { twP = null; res(null) }; document.head.appendChild(sc) })
+    return twP
+  }
+  const postUrl = x => `https://x.com/${x.h}/status/${x.post}`
+  function embed(box, x) {
+    const u = U(); box.innerHTML = ''; const w = document.createElement('div'); w.className = 'wait'; w.textContent = u.loadingPost; box.appendChild(w)
+    let done = false
+    const fail = () => { if (done) return; done = true; box.innerHTML = ''; const a = document.createElement('a'); a.className = 'fail'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.failPost + ' / ' + u.viewPost; box.appendChild(a) }
+    const tm = setTimeout(fail, fast() ? 15000 : 12000)
+    twttr().then(t => {
+      if (!t || !t.widgets) { clearTimeout(tm); return fail() }
+      t.widgets.createTweet(x.post, box, { lang: L, conversation: 'none', dnt: true, align: 'center' }).then(el => { clearTimeout(tm); if (done) return; if (!el) return fail(); done = true; w.remove(); box.dataset.ok = '1' }).catch(() => { clearTimeout(tm); fail() })
+    })
+  }
+  function cardEl(b, isNew, mini) {
     const u = U()
     if (b.k === 'tissue') { const t = document.createElement('div'); t.className = 'tissue'; t.innerHTML = `<b></b><small></small>`; t.querySelector('b').textContent = u.tissueName; t.querySelector('small').textContent = u.tissueAd; return t }
-    const x = IDOL[b.id], p = PR[b.k], el = document.createElement('div'); el.className = 'card ' + b.k
-    el.innerHTML = `<div class="rib"></div><div class="ph"><img alt=""></div><div class="nm"><b></b><small></small></div><div class="pf"></div><div class="q"></div>`
-    el.querySelector('.rib').textContent = L === 'ja' ? p.ja : p.en; el.querySelector('.rib').style.background = p.k === 'gold' ? '#8c6510' : p.ball
-    el.querySelector('img').src = img(x.id); el.querySelector('img').alt = L === 'ja' ? x.ja : x.en
-    el.querySelector('.nm b').textContent = L === 'ja' ? x.ja : x.en
-    el.querySelector('.nm small').textContent = fill(u.age, { n: x.age })
-    el.querySelector('.pf').textContent = `${u.fromL} ${L === 'ja' ? x.from : x.fromEn}／${u.skL} ${L === 'ja' ? x.sk : x.skEn}`
-    el.querySelector('.q').textContent = '「' + (L === 'ja' ? x.q : x.qEn) + '」'
-    if (b.k === 'sign') { const s = document.createElement('div'); s.className = 'sg'; s.textContent = L === 'ja' ? x.ja.slice(-3) : x.en.split(' ')[0]; el.querySelector('.ph').appendChild(s) }
+    const x = IDOL[b.id], p = PR[b.k], el = document.createElement('div'); el.className = 'card ' + b.k + (mini ? ' mini' : '')
+    el.innerHTML = `<div class="hd"><span class="rib"></span><b></b><a class="hl" target="_blank" rel="noopener"></a></div><div class="emb"></div>`
+    el.querySelector('.rib').textContent = L === 'ja' ? p.ja : p.en
+    el.querySelector('.hd b').textContent = L === 'ja' ? x.ja : x.en
+    const hl = el.querySelector('.hl'); hl.textContent = '@' + x.h + (x.by === 'book' ? '（' + u.bookBy + '）' : ''); hl.href = 'https://x.com/' + x.h
     if (isNew) { const n = document.createElement('div'); n.className = 'new'; n.textContent = u.newTag; el.appendChild(n) }
+    if (!mini) embed(el.querySelector('.emb'), x)
+    else { const a = document.createElement('a'); a.className = 'see'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.viewPost; el.querySelector('.emb').appendChild(a) }
     return el
   }
   let viewOnly = false
@@ -253,9 +268,9 @@ window.__jsUp = true
   function renderEnd() {
     if (!st) return
     const u = U(), b = G.bestOf(st.got)
-    $('#best').innerHTML = ''; $('#best').appendChild(b ? cardEl(b, false) : (() => { const t = cardEl({ k: 'tissue' }); return t })())
+    $('#best').innerHTML = ''; $('#best').appendChild(b ? cardEl(b, false) : cardEl({ k: 'tissue' }))
     $('#thumbs').innerHTML = ''
-    for (const g of st.got.slice().sort((x, y) => G.RANK[y.k] - G.RANK[x.k])) { const s = document.createElement('span'); s.style.backgroundImage = `url(${img(g.id, 1)})`; s.style.borderColor = PR[g.k].ball; $('#thumbs').appendChild(s) }
+    for (const g of st.got.slice().sort((x, y) => G.RANK[y.k] - G.RANK[x.k])) { const s = document.createElement('span'); s.textContent = L === 'ja' ? IDOL[g.id].ja : IDOL[g.id].en.split(' ').pop(); s.style.borderColor = PR[g.k].ball; $('#thumbs').appendChild(s) }
     $('#endTis').textContent = (st.got.length ? '' : u.none + '　') + (st.tissue ? fill(u.tissueN, { n: st.tissue }) : '')
     const owned = D.IDOLS.filter(x => save.own[x.id]).length
     $('#eSum').textContent = fill(u.got, { a: D.IDOLS.length, b: owned })
@@ -275,8 +290,8 @@ window.__jsUp = true
     for (const x of D.IDOLS) {
       const o = save.own[x.id], k = G.best(o); if (o && o.gold) golds += o.gold
       const c = document.createElement('button'); c.className = 'zc ' + (k || 'no')
-      c.innerHTML = `<img alt="" loading="lazy"><i></i>`; c.querySelector('img').src = img(x.id, 1)
-      c.querySelector('i').textContent = k ? (L === 'ja' ? x.ja : x.en) : U().locked
+      c.innerHTML = `<s></s><i></i><small></small>`; c.querySelector('s').textContent = k ? (L === 'ja' ? PR[k].ja : PR[k].en) : ''
+      c.querySelector('i').textContent = L === 'ja' ? x.ja : x.en; c.querySelector('small').textContent = k ? '@' + x.h : U().locked
       if (k) c.onclick = () => openCard({ id: x.id, k }, false, true)
       g.appendChild(c)
     }
@@ -305,7 +320,7 @@ window.__jsUp = true
 
   // ---- 検査用の窓口 ----
   window.gg = {
-    get st() { return st }, get S() { return S }, get M() { return M }, get own() { return save.own }, played, D, G,
+    get st() { return st }, twttr, get S() { return S }, get M() { return M }, get own() { return save.own }, played, D, G,
     fast(on) { window.__ggFast = !!on },
     spin(rad, w) { S.w = w == null ? 6 : w; turn(rad) },   // 指で回したのと同じ道を通す
     reset() { save.own = {}; store() },
@@ -313,15 +328,9 @@ window.__jsUp = true
 
   // ---- 読み込み ----
   applyLang(); muteIco()
-  const FIRST = ['i01', 'i05', 'i11'].map(id => img(id))
-  let done = 0
-  const bar = () => { $('#loadBar i').style.width = Math.round(done / (FIRST.length + 0) * 100) + '%' }
   const hide = () => { const l = $('#loading'); if (!l || l.dataset.off) return; l.dataset.off = 1; l.style.opacity = 0; setTimeout(() => { l.style.display = 'none' }, 360) }
-  setTimeout(hide, 12000)
-  Promise.all(FIRST.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => { done++; bar(); r() }; i.src = u }))).then(() => {
-    ;['f1', 'f2', 'f3'].forEach((id, i) => { $('#' + id).src = FIRST[i] })
-    hide(); window.__ggReady = true
-    for (const x of D.IDOLS) { const i = new Image(); i.src = img(x.id); const t = new Image(); t.src = img(x.id, 1) }   // 残りは裏で
-  })
+  $('#loadBar i').style.width = '100%'
+  ;(document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(() => { hide(); window.__ggReady = true })
+  window.addEventListener('pointerdown', () => twttr(), { once: true })   // 埋め込みの部品は最初に触った時に読み始める
   show('vTitle')
 })()
