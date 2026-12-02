@@ -3,7 +3,7 @@ window.__jsUp = true
 ;(function () {
   const D = window.GG_DATA, G = window.GG
   const $ = s => document.querySelector(s)
-  const V = '?v=1'
+  const V = '?v=2'
   const Q = new URLSearchParams(location.search)
   const KEY = 'gg_v1'
   let save = { own: {}, lang: null, mute: false }
