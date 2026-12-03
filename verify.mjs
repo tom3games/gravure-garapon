@@ -147,20 +147,24 @@ await t('図鑑: 持っている子は名前と写真・持っていない子は
   expect(r.cells === r.n && r.own === r.want && r.lock, JSON.stringify(r))
   const ov = await p.evaluate(() => { const rs = [...document.querySelectorAll('.zc')].map(e => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], c = rs[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) n++ } return n })
   expect(ov === 0, 'マスの重なり ' + ov)
-  // 全員を持たせて、スリーサイズの文字がマスからはみ出さないか（一番長い人も）
+  // 全員を持たせて、文字や札がマスからはみ出さないか
   const fit = await p.evaluate(() => { gg.D.IDOLS.forEach(x => { if (!gg.own[x.id]) gg.own[x.id] = { card: 1, _t: 1 } }); document.querySelector('#bZukan2').click(); return [...document.querySelectorAll('.zc')].filter(e => { const r = e.getBoundingClientRect(); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1 || [...e.children].some(c => { const q = c.getBoundingClientRect(); return q.height && (q.top < r.top + 3 || q.bottom > r.bottom - 3 || q.left < r.left + 3 || q.right > r.right - 3) }) }).map(e => e.textContent) })
   await p.screenshot({ path: ROOT + '/shots/v-zukan-all.png' })
   expect(fit.length === 0, 'はみ出し ' + JSON.stringify(fit))
   await p.evaluate(() => { for (const k in gg.own) if (gg.own[k]._t) delete gg.own[k] }); await p.evaluate(() => document.querySelector('#bZukan2').click())
   await p.click('.zc:not(.no)'); await p.waitForSelector('#cardOv:not([hidden])'); const b = await p.textContent('#bNext'); await p.click('#bNext'); expect(b === 'とじる', b)
 })
-await t('スリーサイズ: 全員に欄があり、カードと図鑑に出る（無い人は非公表）', async () => {
-  const r = await p.evaluate(() => ({ miss: gg.D.IDOLS.filter(x => typeof x.bwh !== 'string' || typeof x.cup !== 'string' || (x.bwh && !/^\d{2,3}\/\d{2}\/\d{2,3}$/.test(x.bwh))).map(x => x.id), sz: document.querySelector('.zc:not(.no) small')?.textContent }))
-  expect(r.miss.length === 0 && /^B\d+ W\d+ H\d+|カップ|非公表/.test(r.sz || ''), JSON.stringify(r))
-})
 await t('Instagram の人（白濱美兎）: カードに Instagram の公式の埋め込み・リンクも Instagram', async () => {
   const r = await p.evaluate(async () => { gg.own.miu = gg.own.miu || { card: 1, _t: 1 }; document.querySelector('#bZukan2').click(); const i = gg.D.IDOLS.findIndex(x => x.id === 'miu'); document.querySelectorAll('.zc')[i].click(); await new Promise(r => setTimeout(r, 400)); const f = document.querySelector('#cardBox .igf'); const o = { src: f && f.src, hl: document.querySelector('#cardBox .hl').href, h: f ? Math.round(f.getBoundingClientRect().height) : 0 }; document.querySelector('#bNext').click(); if (gg.own.miu._t) delete gg.own.miu; return o })
   expect(/instagram\.com\/p\/DgRJQ34HwOv\/embed/.test(r.src || '') && /instagram\.com\/shirahama_miu/.test(r.hl) && r.h > 300, JSON.stringify(r)); return r
+})
+await t('共有の文に人の名前が入らない（日英）', async () => {
+  const r = await p.evaluate(() => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPost').click(); document.querySelector('#bLang').click(); document.querySelector('#bPost').click(); document.querySelector('#bLang').click(); window.open = o; const names = gg.D.IDOLS.flatMap(x => [x.ja, x.en, ...x.en.split(' '), x.h]); return { got, hit: got.filter(t => names.some(n => n.length > 1 && t.includes(n))) } })
+  expect(r.got.length === 2 && r.hit.length === 0, JSON.stringify(r)); return r.got.map(t => t.split('&url')[0].split('text=')[1])
+})
+await t('スリーサイズは出さない（カード・図鑑・データ）', async () => {
+  const r = await p.evaluate(() => ({ data: gg.D.IDOLS.filter(x => 'bwh' in x || 'cup' in x).length, ui: /B\d{2,3} W\d{2} H\d{2,3}|カップ|非公表/.test(document.body.innerText) }))
+  expect(r.data === 0 && !r.ui, JSON.stringify(r))
 })
 await t('集めたカードは開き直しても残る', async () => {
   const n = await p.evaluate(() => Object.keys(gg.own).length)
