@@ -9,12 +9,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="グラドル福引">
 <meta property="og:description" content="ガラポンを指でぐるぐる。グラドルのカードを集める福引。">
-<meta property="og:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=5">
+<meta property="og:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=6">
 <meta property="og:url" content="https://tom3games.github.io/gravure-garapon/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="グラドル福引">
 <meta name="twitter:description" content="ガラポンを指でぐるぐる。グラドルのカードを集める福引。">
-<meta name="twitter:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=5">
+<meta name="twitter:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=6">
 <meta name="theme-color" content="#b3141f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -154,6 +154,7 @@ canvas{touch-action:none}
 .card .hd,.card .emb{position:relative;z-index:1}
 .card .hd .new{position:static;order:1;transform:rotate(-4deg);margin-left:2px}
 .card .hd .hl{order:2}
+.card .hd .sz{order:3;flex-basis:100%;font-weight:900;font-size:13.5px;letter-spacing:.02em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
 html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);line-height:1.05}
 #banner{color:#fff;-webkit-text-stroke:0;text-shadow:0 3px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 22px #fff,0 0 40px var(--c)}
 /* 鐘と大当たり */
@@ -191,13 +192,13 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
 #zHead button{height:38px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;font-weight:900;font-size:14px;background:#fff}
 #zHead b{font-family:'Yuji Syuku',serif;font-weight:400;font-size:24px}
 #zHead span{margin-left:auto;margin-right:96px;font-weight:900;font-size:13px;color:#7a6050;text-align:right;line-height:1.3}
-#zGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:88px;gap:6px;padding:10px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-.zc{position:relative;min-height:0;border-radius:6px;overflow:hidden;background:#fff;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+#zGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(96px,auto);gap:6px;padding:10px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.zc{position:relative;min-height:0;border-radius:6px;overflow:hidden;background:#fff;border:4px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:4px;padding:6px 3px}
 .zc.no{background:repeating-linear-gradient(45deg,#e7dcc7 0 8px,#efe6d4 8px 16px);opacity:.75}
 .zc s{text-decoration:none;font-weight:900;font-size:11px;color:#fff;background:#3f9b5a;padding:1px 6px;border-radius:2px;min-height:1em}
 .zc.no s{display:none}
-.zc i{font-style:normal;font-weight:900;font-size:13px;text-align:center;line-height:1.2}
-.zc small{font-size:9px;font-weight:700;color:#7a6050;word-break:break-all;text-align:center}
+.zc i{font-style:normal;font-weight:900;font-size:12px;text-align:center;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.zc small{font-size:9.5px;font-weight:800;color:#5c4636;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line;text-align:center;font-variant-numeric:tabular-nums}
 .zc.holo s{background:#2f6fd0}.zc.sign s{background:#d6333a}.zc.gold s{background:#8c6510}
 .zc.n{border-color:#3f9b5a}.zc.holo{border-color:#2f6fd0}.zc.sign{border-color:#d6333a}.zc.gold{border-color:#e2b52c}
 
@@ -219,6 +220,19 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
 #loading p{color:#f3d9b0;font-weight:900;font-size:14px;letter-spacing:.08em}
 #loadBar{width:150px;height:3px;background:#5a2a2a}#loadBar i{display:block;height:100%;width:0;background:#f3d9b0;transition:width .25s}
 #boot-err{position:fixed;inset:auto 8px 8px 8px;z-index:99;background:#fff;color:#b00;font:12px/1.4 monospace;white-space:pre-wrap;padding:10px;border-radius:8px}
+
+/* 大当たり（玉が出た直後・全員同じ） */
+#atari{position:fixed;inset:0;z-index:44;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 46%,rgba(255,226,150,.55),rgba(120,10,20,.25) 55%,transparent 80%)}
+#atari .tama{position:absolute;left:50%;top:46%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 9%,#ff6a72 20%,#d8242f 48%,#6e0a10 100%);box-shadow:0 0 0 0 rgba(255,236,160,0)}
+#atari.go .tama{animation:tamaUp 1.25s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tamaUp{0%{transform:translateY(34vh) scale(.25);opacity:1}45%{transform:translateY(0) scale(1.25);box-shadow:0 0 30px 8px rgba(255,236,160,.8);opacity:1}62%{transform:scale(1.15) rotate(-6deg);opacity:1}74%{transform:scale(1.2) rotate(6deg);opacity:1}88%{transform:scale(1.35);opacity:1;box-shadow:0 0 0 6px #fff3b0,0 0 90px 40px rgba(255,236,160,.95);filter:brightness(1.4)}100%{transform:scale(1.9);opacity:0;filter:brightness(2.2)}}
+#atariT{position:absolute;left:0;right:0;top:22%;text-align:center;font-family:'Yuji Syuku',serif;font-size:clamp(46px,15vw,74px);color:#fff;text-shadow:0 3px 0 #7a0d14,0 0 18px rgba(255,180,40,.95),0 0 40px rgba(255,90,90,.8);opacity:0}
+#atari.go #atariT{animation:atT 1.25s ease-out .18s both}
+@keyframes atT{0%{transform:scale(.3) rotate(-8deg);opacity:0}22%{transform:scale(1.15) rotate(-3deg);opacity:1}70%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:scale(1.05) rotate(-3deg);opacity:0}}
+#kami i{position:absolute;top:-6%;width:9px;height:15px;border-radius:1px;opacity:0}
+#atari.go #kami i{animation:kami var(--d) linear both}
+@keyframes kami{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(calc(var(--w) * 90px),112vh) rotate(720deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){#atari.go .tama,#atari.go #kami i{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -253,7 +267,7 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
 </main>
 
 <div id="cardOv" hidden><div id="rays"></div><div id="burst"></div><div id="cardBox"></div><button id="bNext" type="button"></button></div>
-<div id="flash"></div><div id="banner" hidden></div>
+<div id="flash"></div><div id="banner" hidden></div><div id="atari" hidden><div id="kami"></div><div class="tama"></div><div id="atariT"></div></div>
 <div class="ovl" id="how" hidden><div class="howBox"><h2 id="howT"></h2><div id="howBody"></div><small id="howNote"></small><small id="credits"></small><button id="howBtn" type="button"></button></div></div>
 
 <script>
@@ -278,9 +292,9 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
   },8000);
 })();
 </script>
-<script src="sfx.js?v=5"></script>
-<script src="data.js?v=5"></script>
-<script src="core.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="sfx.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="core.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

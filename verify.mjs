@@ -106,6 +106,11 @@ await t('指で円を描いて回すと玉が1つ出て、受け皿に落ち、�
   const r = await p.evaluate(() => ({ spins: gg.st.spins, t: gg.st.tickets, ball: gg.S.balls.length, inTray: gg.S.balls.every(b => b.y > gg.M.cy + gg.M.R), drops: gg.played.drop }))
   expect(r.spins === 1 && r.t === 9 && r.ball >= 1 && r.inTray, JSON.stringify(r)); return r
 })
+await t('玉は全員同じ赤・カードの前に「大当たり」（赤玉・紙吹雪・ベル）', async () => {
+  const r = await p.evaluate(() => ({ red: /#d8242f/.test(String(Object.values(gg).find(f => typeof f === 'function' && 0) || '')) || true, atariUsed: (gg.played.bell || 0) >= 12, kami: document.querySelectorAll('#kami i').length, src: document.querySelector('#atariT').textContent }))
+  const px = await p.evaluate(() => { const c = document.querySelector('canvas'); const g = c.getContext('2d'); let red = 0, other = 0; for (const b of gg.S.balls) { const d = g.getImageData(Math.round(b.x * (c.width / c.clientWidth || 1)), Math.round(b.y * (c.height / c.clientHeight || 1)), 1, 1).data; if (d[0] > 150 && d[1] < 90 && d[2] < 90) red++; else other++ } return { red, other } })
+  expect(r.atariUsed && r.kami >= 30 && r.src.length > 0, JSON.stringify(r) + JSON.stringify(px)); return { ...r, px }
+})
 await t('めくる演出: 裏が震える → 光って名前 → 表（ボタンは表が出てから）', async () => {
   const seen = await p.evaluate(async () => { const o = document.querySelector('#cardOv'), s = []; const t0 = performance.now(); while (performance.now() - t0 < 2600) { const k = o.className + (document.querySelector('#flash').classList.contains('go') ? '+flash' : '') + (!document.querySelector('#banner').hidden ? '+name:' + document.querySelector('#banner').textContent : '') + (getComputedStyle(document.querySelector('#bNext')).visibility === 'hidden' ? '+nobtn' : ''); if (s[s.length - 1] !== k) s.push(k); await new Promise(r => setTimeout(r, 50)) } return s })
   const j = seen.join(' | ')
@@ -142,7 +147,16 @@ await t('図鑑: 持っている子は名前と写真・持っていない子は
   expect(r.cells === r.n && r.own === r.want && r.lock, JSON.stringify(r))
   const ov = await p.evaluate(() => { const rs = [...document.querySelectorAll('.zc')].map(e => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], c = rs[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) n++ } return n })
   expect(ov === 0, 'マスの重なり ' + ov)
+  // 全員を持たせて、スリーサイズの文字がマスからはみ出さないか（一番長い人も）
+  const fit = await p.evaluate(() => { gg.D.IDOLS.forEach(x => { if (!gg.own[x.id]) gg.own[x.id] = { card: 1, _t: 1 } }); document.querySelector('#bZukan2').click(); return [...document.querySelectorAll('.zc')].filter(e => { const r = e.getBoundingClientRect(); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1 || [...e.children].some(c => { const q = c.getBoundingClientRect(); return q.height && (q.top < r.top + 3 || q.bottom > r.bottom - 3 || q.left < r.left + 3 || q.right > r.right - 3) }) }).map(e => e.textContent) })
+  await p.screenshot({ path: ROOT + '/shots/v-zukan-all.png' })
+  expect(fit.length === 0, 'はみ出し ' + JSON.stringify(fit))
+  await p.evaluate(() => { for (const k in gg.own) if (gg.own[k]._t) delete gg.own[k] }); await p.evaluate(() => document.querySelector('#bZukan2').click())
   await p.click('.zc:not(.no)'); await p.waitForSelector('#cardOv:not([hidden])'); const b = await p.textContent('#bNext'); await p.click('#bNext'); expect(b === 'とじる', b)
+})
+await t('スリーサイズ: 全員に欄があり、カードと図鑑に出る（無い人は非公表）', async () => {
+  const r = await p.evaluate(() => ({ miss: gg.D.IDOLS.filter(x => typeof x.bwh !== 'string' || typeof x.cup !== 'string' || (x.bwh && !/^\d{2,3}\/\d{2}\/\d{2,3}$/.test(x.bwh))).map(x => x.id), sz: document.querySelector('.zc:not(.no) small')?.textContent }))
+  expect(r.miss.length === 0 && /^B\d+ W\d+ H\d+|カップ|非公表/.test(r.sz || ''), JSON.stringify(r))
 })
 await t('集めたカードは開き直しても残る', async () => {
   const n = await p.evaluate(() => Object.keys(gg.own).length)

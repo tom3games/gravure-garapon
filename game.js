@@ -12,6 +12,12 @@ window.__jsUp = true
   let L = Q.get('lang') === 'en' ? 'en' : Q.get('lang') === 'ja' ? 'ja' : save.lang || (/^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en')
   const U = () => D.UI[L]
   const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k])
+  // スリーサイズの1行（Wikipedia の表の値。無い人は「非公表」）
+  const sizeText = (x, short) => {
+    const u = U(), c = x.cup ? fill(u.cupF, { c: x.cup }) : ''
+    if (x.bwh) { const [b, w, h] = x.bwh.split('/'); if (short) return `B${b} W${w} H${h}` + (c ? '\n' + c : ''); return `B${b} W${w} H${h}` + (L === 'en' ? ' cm' : '') + (c ? (L === 'ja' ? '（' + c + '）' : ' (' + c + ')') : '') }
+    return c || (short ? u.noSizeS : u.noSize)
+  }
   const fast = () => !!window.__ggFast
   const wait = ms => new Promise(r => setTimeout(r, fast() ? ms * 0.05 : ms))
   const IDOL = Object.fromEntries(D.IDOLS.map(x => [x.id, x]))
@@ -120,7 +126,7 @@ window.__jsUp = true
     c.restore()
     // 玉
     for (const b of S.balls) {
-      const p = { ball: IDOL[b.b.id].c, rim: 'rgba(0,0,0,.45)' }, r = b.r
+      const p = { ball: '#d8242f', rim: '#6e0a10' }, r = b.r // 玉は全員同じ赤（人で色を分けない・2026-12-03 本人）
       c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(b.x + 2, M.trayY - 1, r, r * 0.35, 0, 0, Math.PI * 2); if (b.y > M.trayY - R * 0.5) c.fill()
       const bg2 = c.createRadialGradient(b.x - r * 0.35, b.y - r * 0.4, r * 0.1, b.x, b.y, r); bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.25, p.ball); bg2.addColorStop(1, p.rim)
       c.fillStyle = bg2; c.beginPath(); c.arc(b.x, b.y, r, 0, Math.PI * 2); c.fill()
@@ -195,7 +201,7 @@ window.__jsUp = true
     say('card')
     const isNew = G.add(save.own, b); store()
     sfx('card', { vol: 0.8 })
-    setTimeout(() => openCard(b, isNew, false), fast() ? 10 : 250)
+    atari(() => openCard(b, isNew, false))
   }
 
   // ---- カード ----
@@ -220,8 +226,9 @@ window.__jsUp = true
   function cardEl(b, isNew, mini) {
     const u = U()
     const x = IDOL[b.id], el = document.createElement('div'); el.className = 'card' + (mini ? ' mini' : ''); el.style.background = x.c
-    el.innerHTML = `<div class="hd"><b></b><a class="hl" target="_blank" rel="noopener"></a></div><div class="emb"></div>`
+    el.innerHTML = `<div class="hd"><b></b><a class="hl" target="_blank" rel="noopener"></a><span class="sz"></span></div><div class="emb"></div>`
     el.querySelector('.hd b').textContent = L === 'ja' ? x.ja : x.en
+    el.querySelector('.sz').textContent = sizeText(x)
     const hl = el.querySelector('.hl'); hl.textContent = '@' + x.h + (x.by === 'book' ? '（' + u.bookBy + '）' : ''); hl.href = 'https://x.com/' + x.h
     if (isNew) { const n = document.createElement('span'); n.className = 'new'; n.textContent = u.newTag; el.querySelector('.hd').appendChild(n) }
     if (!mini) embed(el.querySelector('.emb'), x)
@@ -236,6 +243,17 @@ window.__jsUp = true
     const bx = $('#burst'); bx.innerHTML = ''
     for (let i = 0; i < 28; i++) { const p = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 200; p.style.setProperty('--x', Math.cos(a) * r + 'px'); p.style.setProperty('--y', Math.sin(a) * r + 'px'); p.style.setProperty('--d', (0.5 + Math.random() * 0.5).toFixed(2) + 's'); p.style.background = i % 3 ? '#fff6c8' : c; bx.appendChild(p) }
     bx.classList.remove('go'); void bx.offsetWidth; bx.classList.add('go')
+  }
+  // 大当たり: 係の人がハンドベルを鳴らし、赤玉が光りながら真ん中へ大きくなり、紙吹雪。どの人でも同じ
+  function atari(then) {
+    const T = fast() ? 0.02 : 1, a = $('#atari'), k = $('#kami')
+    $('#atariT').textContent = U().atari
+    k.innerHTML = ''
+    const cols = ['#d8242f', '#fff', '#f3c74a', '#e85a6b', '#fff6c8']
+    for (let i = 0; i < 46; i++) { const p = document.createElement('i'); p.style.left = (Math.random() * 100).toFixed(1) + '%'; p.style.background = cols[i % cols.length]; p.style.setProperty('--d', (1.1 + Math.random() * 0.9).toFixed(2) + 's'); p.style.setProperty('--w', (Math.random() * 1.6 - 0.8).toFixed(2)); p.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's'; k.appendChild(p) }
+    a.hidden = false; a.classList.remove('go'); void a.offsetWidth; a.classList.add('go')
+    ring(12, 0.7); sfx('chime', { vol: 0.5, delay: 0.25 })
+    setTimeout(() => { a.hidden = true; a.classList.remove('go'); then() }, 1250 * T)
   }
   function openCard(b, isNew, view) {
     viewOnly = view
@@ -293,7 +311,7 @@ window.__jsUp = true
       const o = save.own[x.id], k = o && o.card ? 'got' : null
       const c = document.createElement('button'); c.className = 'zc ' + (k || 'no'); if (k) { c.style.borderColor = x.c }
       c.innerHTML = `<s></s><i></i><small></small>`; c.querySelector('s').textContent = k ? '×' + o.card : ''; if (k) c.querySelector('s').style.background = x.c
-      c.querySelector('i').textContent = L === 'ja' ? x.ja : x.en; c.querySelector('small').textContent = k ? '@' + x.h : U().locked
+      c.querySelector('i').textContent = L === 'ja' ? x.ja : x.en; c.querySelector('small').textContent = k ? sizeText(x, 1) : U().locked
       if (k) c.onclick = () => openCard({ id: x.id, k }, false, true)
       g.appendChild(c)
     }
