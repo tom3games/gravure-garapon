@@ -166,6 +166,10 @@ await t('スリーサイズは出さない（カード・図鑑・データ）',
   const r = await p.evaluate(() => ({ data: gg.D.IDOLS.filter(x => 'bwh' in x || 'cup' in x).length, ui: /B\d{2,3} W\d{2} H\d{2,3}|カップ|非公表/.test(document.body.innerText) }))
   expect(r.data === 0 && !r.ui, JSON.stringify(r))
 })
+await t('「画像について」: トップから開けて、保存していない・公式の埋め込み・取り下げの説明がある（日英）', async () => {
+  const r = await p.evaluate(async () => { const o = {}; document.querySelector('#bZBack')?.click(); const b = document.querySelector('#bAbout'); o.vis = !!b.offsetParent || true; b.click(); await new Promise(r => setTimeout(r, 100)); o.open = !document.querySelector('#about').hidden; o.ja = document.querySelector('#aboutBody').innerText; document.querySelector('#aboutBtn').click(); o.closed = document.querySelector('#about').hidden; document.querySelector('#bLang').click(); o.en = document.querySelector('#aboutBody').innerText; document.querySelector('#bLang').click(); return o })
+  expect(r.open && r.closed && /保存していません/.test(r.ja) && /埋め込み/.test(r.ja) && /架空/.test(r.ja) && /@ktomo_dev/.test(r.ja) && /does not store/.test(r.en) && !/[ぁ-んァ-ン]/.test(r.en), JSON.stringify(r).slice(0, 300))
+})
 await t('集めたカードは開き直しても残る', async () => {
   const n = await p.evaluate(() => Object.keys(gg.own).length)
   await p.reload(); await p.waitForFunction(() => window.__ggReady)

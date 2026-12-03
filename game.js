@@ -38,7 +38,7 @@ window.__jsUp = true
     const u = U(); document.documentElement.lang = L
     $('#t1').textContent = u.t1; $('#t2').textContent = u.t2; $('#tSub').textContent = u.sub; $('#tSeries').textContent = u.tissueAd
     $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#bZukan2').textContent = u.zukan
-    $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note; $('#takedown').textContent = u.takedown
+    $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note; $('#takedown').textContent = u.takedown; $('#bAbout').textContent = u.about; $('#aboutT').textContent = u.about; $('#aboutBtn').textContent = u.close; $('#aboutBody').innerHTML = ''; for (const t of u.aboutBody) { const q = document.createElement('p'); q.textContent = t; $('#aboutBody').appendChild(q) }
     $('#howBody').innerHTML = ''; for (const s of u.how) { const p = document.createElement('p'); p.textContent = s; $('#howBody').appendChild(p) }
     $('#credits').textContent = (L === 'ja' ? '音: ' : 'Sounds: ') + 'Kenney, PWL, rubberduck, StarNinjas, eXpl0it3r (CC0)'
     $('#staff').dataset.who = L === 'ja' ? '係のおばちゃん' : 'Lottery staff'
@@ -53,6 +53,8 @@ window.__jsUp = true
   function show(v) { for (const id of ['vTitle', 'vPlay', 'vEnd', 'vZukan']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; if (v === 'vPlay') requestAnimationFrame(resize) }
   $('#bHow').onclick = () => { sfx('place', { vol: 0.5 }); $('#how').hidden = false }
   $('#howBtn').onclick = () => { $('#how').hidden = true }
+  $('#bAbout').onclick = () => { $('#about').hidden = false }
+  $('#aboutBtn').onclick = () => { $('#about').hidden = true }
 
   // ---- 係のひとこと ----
   function say(k) { const a = (L === 'ja' ? D.STAFF : D.STAFF_EN)[k]; const s = $('#staff'); s.textContent = pick(a); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop') }
