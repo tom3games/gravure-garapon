@@ -134,46 +134,37 @@ await t('勢いよく回すと2個出る（係の一言が出る）', async () =
   const r = await p.evaluate(() => ({ d: gg.st.doubles, c: gg.st.caught, t: gg.st.tickets, staff: document.querySelector('#staff').textContent }))
   expect(r.d === 1 && (r.c ? r.t === 7 : r.t === 8), JSON.stringify(r)); return r
 })
-await t('券がなくなるまで回すと結果が出て、図鑑に入る', async () => {
+await t('券がなくなるまで回すと結果が出て、今日紹介した人が本人のアカウントへのリンクで並ぶ（数は出さない）', async () => {
   await playOut(p); await p.waitForSelector('#vEnd:not([hidden])', { timeout: 10000 }); await p.waitForTimeout(300)
-  const r = await p.evaluate(() => ({ got: gg.st.got.length, own: Object.keys(gg.own).length, best: !!document.querySelector('#best > div'), th: document.querySelectorAll('#thumbs span').length, tis: gg.st.tissue }))
-  expect(r.best && r.th === r.got && r.own >= 1, JSON.stringify(r)); return r
+  const r = await p.evaluate(() => ({ uniq: new Set(gg.st.got.map(g => g.id)).size, links: [...document.querySelectorAll('#thumbs a')].map(a => a.href), txt: document.querySelector('#vEnd').innerText }))
+  expect(r.links.length === r.uniq && r.uniq > 0 && r.links.every(h => /^https:\/\/(x\.com|www\.instagram\.com)\/\w+/.test(h)) && !/人中|NEW|図鑑|集め/.test(r.txt), JSON.stringify(r).slice(0, 300)); return r.uniq
 })
 await p.screenshot({ path: ROOT + '/shots/v-end.png' })
-await t('結果画面: もう一回・X・他のバカゲー・図鑑', async () => { const r = await p.evaluate(() => ['#bAgain', '#bPost', '#bOther', '#bZukan2'].map(s => { const e = document.querySelector(s); return !!e && !!e.offsetParent })); expect(r.every(Boolean), JSON.stringify(r)) })
-await t('図鑑: 持っている子は名前と写真・持っていない子は ？？？', async () => {
-  await p.click('#bZukan2'); await p.waitForTimeout(300)
-  const r = await p.evaluate(() => ({ cells: document.querySelectorAll('.zc').length, n: gg.D.IDOLS.length, own: document.querySelectorAll('.zc:not(.no)').length, lock: [...document.querySelectorAll('.zc.no small')].every(x => x.textContent === '？？？'), want: Object.keys(gg.own).length }))
-  expect(r.cells === r.n && r.own === r.want && r.lock, JSON.stringify(r))
-  const ov = await p.evaluate(() => { const rs = [...document.querySelectorAll('.zc')].map(e => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], c = rs[j]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) n++ } return n })
-  expect(ov === 0, 'マスの重なり ' + ov)
-  // 全員を持たせて、文字や札がマスからはみ出さないか
-  const fit = await p.evaluate(() => { gg.D.IDOLS.forEach(x => { if (!gg.own[x.id]) gg.own[x.id] = { card: 1, _t: 1 } }); document.querySelector('#bZukan2').click(); return [...document.querySelectorAll('.zc')].filter(e => { const r = e.getBoundingClientRect(); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1 || [...e.children].some(c => { const q = c.getBoundingClientRect(); return q.height && (q.top < r.top + 3 || q.bottom > r.bottom - 3 || q.left < r.left + 3 || q.right > r.right - 3) }) }).map(e => e.textContent) })
-  await p.screenshot({ path: ROOT + '/shots/v-zukan-all.png' })
-  expect(fit.length === 0, 'はみ出し ' + JSON.stringify(fit))
-  await p.evaluate(() => { for (const k in gg.own) if (gg.own[k]._t) delete gg.own[k] }); await p.evaluate(() => document.querySelector('#bZukan2').click())
-  await p.click('.zc:not(.no)'); await p.waitForSelector('#cardOv:not([hidden])'); const b = await p.textContent('#bNext'); await p.click('#bNext'); expect(b === 'とじる', b)
+await t('結果画面: もう一回・X・他のバカゲー', async () => { const r = await p.evaluate(() => ['#bAgain', '#bPost', '#bOther'].map(s => { const e = document.querySelector(s); return !!e && !!e.offsetParent })); expect(r.every(Boolean), JSON.stringify(r)) })
+await t('集める仕組みが無い（図鑑・NEW の札・人数・端末に残す記録）', async () => {
+  const r = await p.evaluate(() => ({ zukan: !!document.querySelector('#bZukan,#bZukan2,#vZukan,.zc'), newTag: document.querySelectorAll('.card .new').length, saved: localStorage.getItem('gg_v1'), title: document.querySelector('#tSub').textContent }))
+  expect(!r.zukan && r.newTag === 0 && !/own|card/.test(r.saved || '') && !/集め/.test(r.title), JSON.stringify(r))
 })
 await t('Instagram の人（白濱美兎）: カードに Instagram の公式の埋め込み・リンクも Instagram', async () => {
-  const r = await p.evaluate(async () => { gg.own.miu = gg.own.miu || { card: 1, _t: 1 }; document.querySelector('#bZukan2').click(); const i = gg.D.IDOLS.findIndex(x => x.id === 'miu'); document.querySelectorAll('.zc')[i].click(); await new Promise(r => setTimeout(r, 400)); const f = document.querySelector('#cardBox .igf'); const o = { src: f && f.src, hl: document.querySelector('#cardBox .hl').href, h: f ? Math.round(f.getBoundingClientRect().height) : 0 }; document.querySelector('#bNext').click(); if (gg.own.miu._t) delete gg.own.miu; return o })
+  const r = await p.evaluate(async () => { gg.view('miu'); await new Promise(r => setTimeout(r, 400)); const f = document.querySelector('#cardBox .igf'); const o = { src: f && f.src, hl: document.querySelector('#cardBox .hl').href, h: f ? Math.round(f.getBoundingClientRect().height) : 0 }; document.querySelector('#bNext').click(); return o })
   expect(/instagram\.com\/p\/DgRJQ34HwOv\/embed/.test(r.src || '') && /instagram\.com\/shirahama_miu/.test(r.hl) && r.h > 300, JSON.stringify(r)); return r
 })
 await t('共有の文に人の名前が入らない（日英）', async () => {
   const r = await p.evaluate(() => { const o = window.open, got = []; window.open = u => { got.push(decodeURIComponent(u)); return null }; document.querySelector('#bPost').click(); document.querySelector('#bLang').click(); document.querySelector('#bPost').click(); document.querySelector('#bLang').click(); window.open = o; const names = gg.D.IDOLS.flatMap(x => [x.ja, x.en, ...x.en.split(' '), x.h]); return { got, hit: got.filter(t => names.some(n => n.length > 1 && t.includes(n))) } })
   expect(r.got.length === 2 && r.hit.length === 0, JSON.stringify(r)); return r.got.map(t => t.split('&url')[0].split('text=')[1])
 })
-await t('スリーサイズは出さない（カード・図鑑・データ）', async () => {
+await t('スリーサイズは出さない（カード・データ）', async () => {
   const r = await p.evaluate(() => ({ data: gg.D.IDOLS.filter(x => 'bwh' in x || 'cup' in x).length, ui: /B\d{2,3} W\d{2} H\d{2,3}|カップ|非公表/.test(document.body.innerText) }))
   expect(r.data === 0 && !r.ui, JSON.stringify(r))
 })
 await t('「画像について」: トップから開けて、保存していない・公式の埋め込み・取り下げの説明がある（日英）', async () => {
   const r = await p.evaluate(async () => { const o = {}; document.querySelector('#bZBack')?.click(); const b = document.querySelector('#bAbout'); o.vis = !!b.offsetParent || true; b.click(); await new Promise(r => setTimeout(r, 100)); o.open = !document.querySelector('#about').hidden; o.ja = document.querySelector('#aboutBody').innerText; document.querySelector('#aboutBtn').click(); o.closed = document.querySelector('#about').hidden; document.querySelector('#bLang').click(); o.en = document.querySelector('#aboutBody').innerText; document.querySelector('#bLang').click(); return o })
-  expect(r.open && r.closed && /保存していません/.test(r.ja) && /埋め込み/.test(r.ja) && /架空/.test(r.ja) && /@ktomo_dev/.test(r.ja) && /does not store/.test(r.en) && !/[ぁ-んァ-ン]/.test(r.en), JSON.stringify(r).slice(0, 300))
+  expect(r.open && r.closed && /保存・保有していません/.test(r.ja) && /ランダムに紹介する/.test(r.ja) && /埋め込み/.test(r.ja) && /架空/.test(r.ja) && /@ktomo_dev/.test(r.ja) && /does not store/.test(r.en) && !/[ぁ-んァ-ン]/.test(r.en), JSON.stringify(r).slice(0, 300))
 })
-await t('集めたカードは開き直しても残る', async () => {
-  const n = await p.evaluate(() => Object.keys(gg.own).length)
+await t('前の版で端末に残った引いた記録は、開いた時に消える', async () => {
+  await p.evaluate(() => localStorage.setItem('gg_v1', JSON.stringify({ own: { hina: { card: 3 } }, lang: 'ja', mute: false })))
   await p.reload(); await p.waitForFunction(() => window.__ggReady)
-  const m = await p.evaluate(() => Object.keys(gg.own).length); expect(n === m && n > 0, n + ' ' + m)
+  const r = await p.evaluate(() => localStorage.getItem('gg_v1')); expect(!/own|hina/.test(r), r)
 })
 await t('遊んでいる間は言語ボタンを出さない', async () => { await p.click('#bStart'); await p.waitForTimeout(200); expect(!(await p.isVisible('#bLang'))) })
 await t('音: 録音素材が鳴っている（回す・落ちる・札）・実際には無音', async () => { await p.evaluate(() => gg.spin(Math.PI * 4, 6)); await p.waitForSelector('#cardOv:not([hidden])', { timeout: 10000 }); const r = await p.evaluate(() => ({ p: gg.played, m: window.__muteOk && window.__muteOk() })); expect(r.p.rattle > 0 && r.p.drop > 0 && r.m, JSON.stringify(r)) })
@@ -196,7 +187,6 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
   await q.evaluate(() => gg.fast(true)); await q.click('#bStart'); await q.waitForTimeout(200); views.play = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-play.png` })
   await q.evaluate(() => gg.spin(Math.PI * 4, 6)); await q.waitForSelector('#cardOv:not([hidden])', { timeout: 10000 }); await q.waitForTimeout(600); views.card = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-card.png` })
   await playOut(q); await q.waitForSelector('#vEnd:not([hidden])'); await q.waitForTimeout(300); views.end = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-end.png` })
-  await q.click('#bZukan2'); views.zukan = await fit(q); await q.screenshot({ path: `${ROOT}/shots/${name}-zukan.png` })
   for (const [v, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length, JSON.stringify(r)) })
   await t(`${name}: はみ出し・エラーなし`, async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
   await q.close()

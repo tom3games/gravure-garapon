@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>グラドル福引 | ガラポンを指で回すグラドルガチャ</title>
-<meta name="description" content="商店街の福引のガラポンを指でぐるぐる回して、グラドルのカードを集めるガチャ。カードにはご本人の X の公式ポストが出る。勢いよく回すと玉が2個出ることも。無料・スマホのブラウザで遊べる。">
+<meta name="description" content="商店街の福引のガラポンを指でぐるぐる回すと、グラドルをひとりランダムに紹介する。カードにはご本人の X・Instagram の公式の投稿が出る。勢いよく回すと玉が2個出ることも。無料・スマホのブラウザで遊べる。">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="グラドル福引">
-<meta property="og:description" content="ガラポンを指でぐるぐる。グラドルのカードを集める福引。">
-<meta property="og:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=11">
+<meta property="og:description" content="ガラポンを指でぐるぐる。グラドルをひとり紹介する福引。">
+<meta property="og:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=12">
 <meta property="og:url" content="https://tom3games.github.io/gravure-garapon/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="グラドル福引">
-<meta name="twitter:description" content="ガラポンを指でぐるぐる。グラドルのカードを集める福引。">
-<meta name="twitter:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=11">
+<meta name="twitter:description" content="ガラポンを指でぐるぐる。グラドルをひとり紹介する福引。">
+<meta name="twitter:image" content="https://tom3games.github.io/gravure-garapon/og.png?v=12">
 <meta name="theme-color" content="#b3141f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -176,7 +176,9 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
 #best{align-items:flex-start}
 #best .card .pf,#best .card .q,#best .card .nm small{display:none}#best .card .nm b{font-size:16px}
 #best .tissue{width:min(100cqw,220px)}
-#thumbs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#thumbs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#thumbs a{display:flex;align-items:baseline;gap:8px;padding:7px 10px;background:#fff;border-left:4px solid var(--red);text-decoration:none;color:var(--ink)}
+#thumbs a b{font-weight:900;font-size:15px}#thumbs a small{font-size:11.5px;color:#7a6050;font-weight:700}
 #thumbs span{font-weight:900;font-size:12px;padding:3px 7px;border-radius:3px;border:2px solid #3f9b5a;background:#fff}
 #endTis{text-align:center;font-weight:700;font-size:12.5px;margin-top:6px;color:#5a4030}
 .endBtns{position:relative;z-index:3;display:flex;gap:10px;margin-top:12px}
@@ -186,8 +188,6 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
 .endLinks{position:relative;z-index:3;display:flex;gap:18px;margin:12px 0 10px}
 .endLinks button,.endLinks a{font-weight:900;font-size:14px;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:1px}
 
-/* 図鑑 */
-#vZukan{background:var(--paper)}
 #zHead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:2px solid var(--ink)}
 #zHead button{height:38px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;font-weight:900;font-size:14px;background:#fff}
 #zHead b{font-family:'Yuji Syuku',serif;font-weight:400;font-size:24px}
@@ -207,6 +207,8 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
 .howBox{width:min(380px,94vw);max-height:92%;overflow:auto;background:var(--paper);padding:16px 16px 14px;border-radius:4px}
 .howBox h2{font-family:'Yuji Syuku',serif;font-weight:400;font-size:26px;margin-bottom:8px}
 .howBox p{font-weight:700;font-size:14.5px;line-height:1.55;margin:6px 0;padding-left:14px;position:relative}
+.howBox h3{font-weight:900;font-size:15px;margin:14px 0 4px;color:var(--red)}
+.howBox .ap{font-weight:700;font-size:13.5px;line-height:1.65;margin:4px 0}
 .howBox p::before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red)}
 .howBox small{display:block;margin-top:8px;font-size:11.5px;color:#6a5040;line-height:1.5}
 #bAbout{font-size:11.5px;font-weight:700;color:#7a3a2a;text-decoration:underline;text-underline-offset:2px;margin-top:-4px}
@@ -245,7 +247,7 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
   <div class="wall"></div><div class="maku"></div><div class="table"></div>
   <div class="tsign"><small id="tSeries">駅前商店街 夏の大売り出し</small><h1><span id="t1">グラドル</span><em id="t2">福引</em></h1><p id="tSub"></p></div>
   <div id="fan"><i style="background-image:url(img/f1.webp)"></i><i style="background-image:url(img/f2.webp)"></i><i style="background-image:url(img/f3.webp)"></i></div>
-  <div class="tBottom"><button id="bStart" type="button"></button><div class="tRow"><button id="bZukan" type="button"></button><button id="bHow" type="button"></button></div><p id="takedown"></p><button id="bAbout" type="button"></button></div>
+  <div class="tBottom"><button id="bStart" type="button"></button><div class="tRow"><button id="bHow" type="button"></button></div><p id="takedown"></p><button id="bAbout" type="button"></button></div>
 </main>
 
 <main id="vPlay" class="view" hidden>
@@ -257,15 +259,12 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
 
 <main id="vEnd" class="view" hidden>
   <div class="wall"></div><div class="maku"></div><div class="table"></div>
-  <div class="receipt"><h2 id="eT"></h2><div class="sum" id="eSum"></div><div id="best"></div><div id="thumbs"></div><div id="endTis"></div></div>
+  <div class="receipt"><h2 id="eT"></h2><div class="sum" id="eSum"></div><div id="thumbs"></div><div id="endTis"></div></div>
   <div class="endBtns"><button id="bAgain" type="button"></button><button id="bPost" type="button" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></button></div>
-  <div class="endLinks"><button id="bZukan2" type="button"></button><a id="bOther" href="https://tom3games.com/"></a></div>
+  <div class="endLinks"><a id="bOther" href="https://tom3games.com/"></a></div>
 </main>
 
-<main id="vZukan" class="view" hidden>
-  <div id="zHead"><button id="bZBack" type="button"></button><b id="zT"></b><span id="zCount"></span></div>
-  <div id="zGrid"></div>
-</main>
+
 
 <div id="cardOv" hidden><div id="rays"></div><div id="burst"></div><div id="cardBox"></div><button id="bNext" type="button"></button></div>
 <div id="flash"></div><div id="banner" hidden></div><div id="atari" hidden><div id="kami"></div><div class="tama"></div><div id="atariT"></div></div>
@@ -294,9 +293,9 @@ html[lang=en] .tsign h1{white-space:normal;font-size:clamp(34px,10.5vw,52px);lin
   },8000);
 })();
 </script>
-<script src="sfx.js?v=11"></script>
-<script src="data.js?v=11"></script>
-<script src="core.js?v=11"></script>
-<script src="game.js?v=11"></script>
+<script src="sfx.js?v=12"></script>
+<script src="data.js?v=12"></script>
+<script src="core.js?v=12"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>

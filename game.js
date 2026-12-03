@@ -6,9 +6,11 @@ window.__jsUp = true
   const V = '?v=4'
   const Q = new URLSearchParams(location.search)
   const KEY = 'gg_v1'
-  let save = { own: {}, lang: null, mute: false }
-  try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.own) save = Object.assign(save, j) } catch (e) {}
+  // 集める仕組みは持たない（2026-12-03 本人「コレクションの楽しさに使うとパブリシティ権に寄りやすい。ランダムに紹介するだけ」）。端末に残すのは言語と音だけで、前の版で残した引いた記録は消す
+  let save = { lang: null, mute: false }
+  try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) { save.lang = j.lang || null; save.mute = !!j.mute } } catch (e) {}
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)) } catch (e) {} }
+  store()
   let L = Q.get('lang') === 'en' ? 'en' : Q.get('lang') === 'ja' ? 'ja' : save.lang || (/^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en')
   const U = () => D.UI[L]
   const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k])
@@ -37,20 +39,20 @@ window.__jsUp = true
   function applyLang() {
     const u = U(); document.documentElement.lang = L
     $('#t1').textContent = u.t1; $('#t2').textContent = u.t2; $('#tSub').textContent = u.sub; $('#tSeries').textContent = u.tissueAd
-    $('#bStart').textContent = u.start; $('#bZukan').textContent = u.zukan; $('#bHow').textContent = u.howto; $('#bZukan2').textContent = u.zukan
-    $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note; $('#takedown').textContent = u.takedown; $('#bAbout').textContent = u.about; $('#aboutT').textContent = u.about; $('#aboutBtn').textContent = u.close; $('#aboutBody').innerHTML = ''; for (const t of u.aboutBody) { const q = document.createElement('p'); q.textContent = t; $('#aboutBody').appendChild(q) }
+    $('#bStart').textContent = u.start; $('#bHow').textContent = u.howto
+    $('#howT').textContent = u.howto; $('#howBtn').textContent = u.close; $('#howNote').textContent = u.note; $('#takedown').textContent = u.takedown; $('#bAbout').textContent = u.about; $('#aboutT').textContent = u.about; $('#aboutBtn').textContent = u.close; $('#aboutBody').innerHTML = ''; for (const sec of u.aboutBody) { if (sec.h) { const h = document.createElement('h3'); h.textContent = sec.h; $('#aboutBody').appendChild(h) } for (const t of sec.p) { const q = document.createElement('div'); q.className = 'ap'; q.textContent = t; $('#aboutBody').appendChild(q) } }
     $('#howBody').innerHTML = ''; for (const s of u.how) { const p = document.createElement('p'); p.textContent = s; $('#howBody').appendChild(p) }
     $('#credits').textContent = (L === 'ja' ? '音: ' : 'Sounds: ') + 'Kenney, PWL, rubberduck, StarNinjas, eXpl0it3r (CC0)'
     $('#staff').dataset.who = L === 'ja' ? '係のおばちゃん' : 'Lottery staff'
     $('#tkL').textContent = u.tickets; $('#eT').textContent = u.endTitle; $('#bAgain').textContent = u.again; $('#bOther').textContent = u.other
-    $('#zT').textContent = u.zukan; $('#bZBack').textContent = u.back; $('#loadT').textContent = u.load
+    $('#loadT').textContent = u.load
     $('#bLang').textContent = L === 'ja' ? 'EN' : 'JA'
     document.title = L === 'ja' ? 'グラドル福引 | ガラポンを指で回すグラドルガチャ' : 'Gravure Idol Lottery'
   }
-  $('#bLang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; save.lang = L; store(); applyLang(); if (!$('#vZukan').hidden) renderZukan(); if (!$('#vEnd').hidden) renderEnd() }
+  $('#bLang').onclick = () => { L = L === 'ja' ? 'en' : 'ja'; save.lang = L; store(); applyLang(); if (!$('#vEnd').hidden) renderEnd() }
 
   // ---- 画面の切り替え ----
-  function show(v) { for (const id of ['vTitle', 'vPlay', 'vEnd', 'vZukan']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; if (v === 'vPlay') requestAnimationFrame(resize) }
+  function show(v) { for (const id of ['vTitle', 'vPlay', 'vEnd']) $('#' + id).hidden = id !== v; $('#bLang').hidden = v === 'vPlay'; if (v === 'vPlay') requestAnimationFrame(resize) }
   $('#bHow').onclick = () => { sfx('place', { vol: 0.5 }); $('#how').hidden = false }
   $('#howBtn').onclick = () => { $('#how').hidden = true }
   $('#bAbout').onclick = () => { $('#about').hidden = false }
@@ -195,7 +197,7 @@ window.__jsUp = true
     const b = queue.shift()
     if (!b) { S.balls = []; if (st.tickets <= 0) return endSeq(); S.mode = 'spin'; say('hi'); return }
     say('card')
-    const isNew = G.add(save.own, b); store()
+    const isNew = false
     sfx('card', { vol: 0.8 })
     atari(() => openCard(b, isNew, false))
   }
@@ -232,7 +234,6 @@ window.__jsUp = true
     el.innerHTML = `<div class="hd"><b></b><a class="hl" target="_blank" rel="noopener"></a></div><div class="emb"></div>`
     el.querySelector('.hd b').textContent = L === 'ja' ? x.ja : x.en
     const hl = el.querySelector('.hl'); hl.textContent = '@' + x.h + (x.by === 'book' ? '（' + u.bookBy + '）' : ''); hl.href = x.ig ? 'https://www.instagram.com/' + x.h + '/' : 'https://x.com/' + x.h
-    if (isNew) { const n = document.createElement('span'); n.className = 'new'; n.textContent = u.newTag; el.querySelector('.hd').appendChild(n) }
     if (!mini) embed(el.querySelector('.emb'), x)
     else { const a = document.createElement('a'); a.className = 'see'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = viewT(x); el.querySelector('.emb').appendChild(a) }
     return el
@@ -290,13 +291,12 @@ window.__jsUp = true
   function endSeq() { S.mode = 'idle'; say('out'); setTimeout(() => { show('vEnd'); renderEnd(); sfx('j0', { vol: 0.5 }) }, fast() ? 20 : 900) }
   function renderEnd() {
     if (!st) return
-    const u = U(), b = st.got[st.got.length - 1] || null   // 最後に引いた1枚
-    $('#best').innerHTML = ''; if (b) $('#best').appendChild(cardEl(b, false))
+    // 今日紹介した人を、本人のアカウントへのリンクで並べる（同じ人は1回。数や持っている数は出さない）
+    const u = U(), seen = [...new Set(st.got.map(g => g.id))]
     $('#thumbs').innerHTML = ''
-    for (const g of st.got) { const s = document.createElement('span'); s.textContent = L === 'ja' ? IDOL[g.id].ja : IDOL[g.id].en.split(' ').pop(); s.style.borderColor = IDOL[g.id].c; $('#thumbs').appendChild(s) }
-    $('#endTis').textContent = st.got.length ? '' : u.none
-    const owned = D.IDOLS.filter(x => save.own[x.id]).length
-    $('#eSum').textContent = fill(u.got, { a: D.IDOLS.length, b: owned })
+    for (const id of seen) { const x = IDOL[id], a = document.createElement('a'); a.href = x.ig ? `https://www.instagram.com/${x.h}/` : `https://x.com/${x.h}`; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = '<b></b><small></small>'; a.querySelector('b').textContent = L === 'ja' ? x.ja : x.en; a.querySelector('small').textContent = '@' + x.h; $('#thumbs').appendChild(a) }
+    $('#endTis').textContent = seen.length ? '' : u.none
+    $('#eSum').textContent = u.introL
   }
   $('#bStart').onclick = start
   $('#bAgain').onclick = start
@@ -307,23 +307,6 @@ window.__jsUp = true
     window.open('https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent('https://tom3games.github.io/gravure-garapon/'), '_blank', 'noopener')
   }
 
-  // ---- 図鑑 ----
-  function renderZukan() {
-    const g = $('#zGrid'); g.innerHTML = ''
-    for (const x of D.IDOLS) {
-      const o = save.own[x.id], k = o && o.card ? 'got' : null
-      const c = document.createElement('button'); c.className = 'zc ' + (k || 'no'); if (k) { c.style.borderColor = x.c }
-      c.innerHTML = `<s></s><i></i><small></small>`; c.querySelector('s').textContent = k ? '×' + o.card : ''; if (k) c.querySelector('s').style.background = x.c
-      c.querySelector('i').textContent = L === 'ja' ? x.ja : x.en; c.querySelector('small').textContent = k ? '@' + x.h : U().locked
-      if (k) c.onclick = () => openCard({ id: x.id, k }, false, true)
-      g.appendChild(c)
-    }
-    $('#zCount').innerHTML = ''; const a = document.createElement('div'); a.textContent = fill(U().got, { a: D.IDOLS.length, b: D.IDOLS.filter(x => save.own[x.id]).length }); $('#zCount').append(a)
-  }
-  let zFrom = 'vTitle'
-  $('#bZukan').onclick = () => { zFrom = 'vTitle'; sfx('place', { vol: 0.5 }); show('vZukan'); renderZukan() }
-  $('#bZukan2').onclick = () => { zFrom = 'vEnd'; sfx('place', { vol: 0.5 }); show('vZukan'); renderZukan() }
-  $('#bZBack').onclick = () => show(zFrom)
 
   // ---- 毎コマ ----
   let lt = performance.now()
@@ -343,10 +326,10 @@ window.__jsUp = true
 
   // ---- 検査用の窓口 ----
   window.gg = {
-    get st() { return st }, twttr, get S() { return S }, get M() { return M }, get own() { return save.own }, played, D, G,
+    get st() { return st }, twttr, get S() { return S }, get M() { return M }, played, D, G,
     fast(on) { window.__ggFast = !!on },
+    view(id) { openCard({ id, k: 'card' }, false, true) },
     spin(rad, w) { S.w = w == null ? 6 : w; turn(rad) },   // 指で回したのと同じ道を通す
-    reset() { save.own = {}; store() },
   }
 
   // ---- 読み込み ----
