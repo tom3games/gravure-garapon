@@ -11,16 +11,15 @@
     if (p.k === 'tissue') return { k: 'tissue' }
     return { k: p.k, id: D.IDOLS[Math.floor(st.r() * D.IDOLS.length)].id }
   }
-  // 券を1枚使って玉を出す。fast なら2個出て、半分の確率で係に見つかる（2個目は戻し・券をもう1枚取られる）
+  // 券を1枚使って玉を出す。fast なら2個出て、2人とも紹介する
   function draw(st, fast) {
     if (st.tickets <= 0) return null
     st.tickets--; st.spins++
     const out = { balls: [ball(st)], double: false, caught: false }
     if (fast) {
       out.double = true; st.doubles++
-      const b2 = ball(st)
-      if (st.r() < N.CATCH) { out.caught = true; st.caught++; out.lost = b2; if (st.tickets > 0) { st.tickets--; out.taken = true } }
-      else out.balls.push(b2)
+      // 2個出たら必ず2人とも紹介する（係に見つかって1個戻す仕組みはやめた・2026-12-03 本人「2個出た時は2人分だして」）
+      out.balls.push(ball(st))
     }
     for (const b of out.balls) { if (b.k === 'tissue') st.tissue++; else st.got.push(b) }
     return out

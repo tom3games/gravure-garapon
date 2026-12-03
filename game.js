@@ -187,14 +187,15 @@ window.__jsUp = true
     const out = lastDraw
     if (out.double) {
       say('double'); await wait(1100)
-      if (out.caught) { say('caught'); S.balls.pop(); await wait(300); tickets() } else say('pass')
+      say('both')
       await wait(1000)
     }
     queue = out.balls.slice()
     nextCard()
   }
   function nextCard() {
-    const b = queue.shift()
+    const left = queue.length, b = queue.shift()
+    pairTag = lastDraw && lastDraw.double && b ? (lastDraw.balls.length - left + 1) : 0
     if (!b) { S.balls = []; if (st.tickets <= 0) return endSeq(); S.mode = 'spin'; say('hi'); return }
     say('card')
     const isNew = false
@@ -258,13 +259,15 @@ window.__jsUp = true
     ring(12, 0.7); sfx('chime', { vol: 0.5, delay: 0.25 })
     setTimeout(() => { a.hidden = true; a.classList.remove('go'); then() }, 1250 * T)
   }
+  let pairTag = 0
   function openCard(b, isNew, view) {
     viewOnly = view
     revealT.forEach(clearTimeout); revealT = []
     const x = IDOL[b.id], ov = $('#cardOv'), box = $('#cardBox'), nx = $('#bNext')
     box.innerHTML = ''; const card = cardEl(b, isNew); box.appendChild(card)
+    if (pairTag && !view) { const n = document.createElement('span'); n.className = 'new'; n.textContent = fill(U().nth, { n: pairTag }); card.querySelector('.hd').appendChild(n) }
     ov.style.setProperty('--c', x.c)
-    nx.textContent = view ? U().close : queue.length ? U().next : st.tickets > 0 ? U().next : U().toEnd
+    nx.textContent = view ? U().close : queue.length ? U().second : st.tickets > 0 ? U().next : U().toEnd
     ov.hidden = false
     if (view) { ov.className = 'open'; return }
     const T = fast() ? 0.02 : 1

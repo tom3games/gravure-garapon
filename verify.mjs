@@ -82,9 +82,9 @@ await t('景品の表・ぐるぐるの文字・ティッシュが無い／ト�
   const r = await p.evaluate(async () => { const f = [...document.querySelectorAll('#fan i')]; const ok = await Promise.all(f.map(i => new Promise(res => { const u = getComputedStyle(i).backgroundImage.match(/url\("?(.*?)"?\)/); if (!u) return res(false); const im = new Image(); im.onload = () => res(im.naturalWidth > 100); im.onerror = () => res(false); im.src = u[1] }))); return { poster: !!document.querySelector('#poster'), rates: !!document.querySelector('#rates'), hint: document.querySelector('#hint').textContent, tis: document.body.innerHTML.includes('ティッシュ'), fan: ok } })
   expect(!r.poster && !r.rates && r.hint === '' && !r.tis && r.fan.length === 3 && r.fan.every(Boolean), JSON.stringify(r)); return r
 })
-await t('2個出し: 半分は見つかって券が余分に減り、玉は1つ。見つからなければ2つ', async () => {
-  const r = await p.evaluate(() => { let caught = 0, pass = 0, bad = 0; for (let s = 1; s <= 2000; s++) { const st = gg.G.newRound(s); const o = gg.G.draw(st, true); if (o.caught) { caught++; if (o.balls.length !== 1 || st.tickets !== 8) bad++ } else { pass++; if (o.balls.length !== 2 || st.tickets !== 9) bad++ } } return { caught, pass, bad } })
-  expect(r.bad === 0 && Math.abs(r.caught - 1000) < 120, JSON.stringify(r)); return r
+await t('2個出し: いつも2人とも紹介する（券は1枚）', async () => {
+  const r = await p.evaluate(() => { let bad = 0; for (let s = 1; s <= 500; s++) { const st = gg.G.newRound(s); const o = gg.G.draw(st, true); if (o.balls.length !== 2 || st.tickets !== 9 || o.caught) bad++ } return { bad } })
+  expect(r.bad === 0, JSON.stringify(r))
 })
 await t('最後の1枚で見つかっても券がマイナスにならない', async () => {
   const r = await p.evaluate(() => { let bad = 0; for (let s = 1; s <= 300; s++) { const st = gg.G.newRound(s); st.tickets = 1; gg.G.draw(st, true); if (st.tickets < 0) bad++; if (gg.G.draw(st, false) !== null) bad++ } return bad })
@@ -126,13 +126,15 @@ await t('札が出ている間は回せない', async () => {
   const before = await p.evaluate(() => gg.st.spins); await p.evaluate(() => gg.spin(Math.PI * 4, 6)); await p.waitForTimeout(200)
   expect(before === await p.evaluate(() => gg.st.spins))
 })
-await t('勢いよく回すと2個出る（係の一言が出る）', async () => {
+await t('勢いよく回すと2個出て、1人目は「2人目を見る」・2人目も出る（1人目・2人目の札）', async () => {
   await p.click('#bNext'); await p.waitForTimeout(200)
   await p.evaluate(() => gg.spin(Math.PI * 4, 16))
   await p.waitForFunction(() => gg.st.doubles === 1, null, { timeout: 5000 })
-  await p.waitForSelector('#cardOv:not([hidden])', { timeout: 12000 })
-  const r = await p.evaluate(() => ({ d: gg.st.doubles, c: gg.st.caught, t: gg.st.tickets, staff: document.querySelector('#staff').textContent }))
-  expect(r.d === 1 && (r.c ? r.t === 7 : r.t === 8), JSON.stringify(r)); return r
+  await p.waitForSelector('#cardOv.open:not([hidden])', { timeout: 12000 })
+  const a = await p.evaluate(() => ({ t: gg.st.tickets, btn: document.querySelector('#bNext').textContent, tag: document.querySelector('#cardBox .new')?.textContent, name: document.querySelector('#cardBox .hd b').textContent }))
+  await p.click('#bNext'); await p.waitForSelector('#cardOv.open:not([hidden])', { timeout: 12000 })
+  const b = await p.evaluate(() => ({ btn: document.querySelector('#bNext').textContent, tag: document.querySelector('#cardBox .new')?.textContent }))
+  expect(a.t === 8 && a.btn === '2人目を見る' && a.tag === '1人目' && b.tag === '2人目' && b.btn !== '2人目を見る', JSON.stringify({ a, b })); return { a, b }
 })
 await t('券がなくなるまで回すと結果が出て、今日紹介した人が本人のアカウントへのリンクで並ぶ（数は出さない）', async () => {
   await playOut(p); await p.waitForSelector('#vEnd:not([hidden])', { timeout: 10000 }); await p.waitForTimeout(300)
@@ -142,7 +144,7 @@ await t('券がなくなるまで回すと結果が出て、今日紹介した�
 await p.screenshot({ path: ROOT + '/shots/v-end.png' })
 await t('結果画面: もう一回・X・他のバカゲー', async () => { const r = await p.evaluate(() => ['#bAgain', '#bPost', '#bOther'].map(s => { const e = document.querySelector(s); return !!e && !!e.offsetParent })); expect(r.every(Boolean), JSON.stringify(r)) })
 await t('集める仕組みが無い（図鑑・NEW の札・人数・端末に残す記録）', async () => {
-  const r = await p.evaluate(() => ({ zukan: !!document.querySelector('#bZukan,#bZukan2,#vZukan,.zc'), newTag: document.querySelectorAll('.card .new').length, saved: localStorage.getItem('gg_v1'), title: document.querySelector('#tSub').textContent }))
+  const r = await p.evaluate(() => ({ zukan: !!document.querySelector('#bZukan,#bZukan2,#vZukan,.zc'), newTag: [...document.querySelectorAll('.card .new')].filter(e => /NEW/.test(e.textContent)).length, saved: localStorage.getItem('gg_v1'), title: document.querySelector('#tSub').textContent }))
   expect(!r.zukan && r.newTag === 0 && !/own|card/.test(r.saved || '') && !/集め/.test(r.title), JSON.stringify(r))
 })
 await t('Instagram の人（白濱美兎）: カードに Instagram の公式の埋め込み・リンクも Instagram', async () => {
