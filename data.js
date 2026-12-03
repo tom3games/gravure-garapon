@@ -39,6 +39,11 @@
     { id: 'rio', c: '#2b6f8a', ja: '寺本莉緒', en: 'Rio Teramoto', h: 'teramoto_rio', post: '2030935420675207533' },
     // 白濱美兎さんは X の投稿がセンシティブ扱いでログインなしの埋め込みが出ないので、本人の Instagram の公式の埋め込み（ig = 投稿のコード・2026-11-28 の投稿）
     { id: 'miu', c: '#4f7a2b', ja: '白濱美兎', en: 'Miu Shirahama', h: 'shirahama_miu', ig: 'DgRJQ34HwOv' },
+    // 2026-12-03 本人がくれた投稿（水曜日のダウンタウンの画面・字幕の名前）から。20歳以上を確かめた4人（虹咲カリナは18歳なので入れない）
+    { id: 'yuu', c: '#2b8a6a', ja: '新田ゆう', en: 'Yuu Nitta', h: 'Yuu_nitta1018', post: '2112116928613589234' },
+    { id: 'kaname', c: '#6a2b8a', ja: '要あい', en: 'Ai Kaname', h: 'kanameai', post: '2125859233002623442' },
+    { id: 'sona', c: '#8a6a2b', ja: '秋田そな', en: 'Sona Akita', h: 'akita_sona2', post: '2125175319581909095' },
+    { id: 'aoi', c: '#2b4f8a', ja: '谷碧', en: 'Aoi Tani', h: 'aoi_tani__', ig: 'DfJOQQCyNDb' },
     { id: 'ai', c: '#8a2b6a', ja: '篠崎愛', en: 'Ai Shinozaki', h: 'shinozakiai_226', post: '1957660741244490151' },
   ]
   // 係のおばちゃんのひとこと
