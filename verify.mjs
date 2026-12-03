@@ -24,7 +24,7 @@ async function open(browser, opts = {}, q = '', keep = false) {
   const p = await ctx.newPage(); p.errs = []
   p.on('pageerror', e => { if (/platform.twitter.com|widgets.js/.test(e.stack || '')) { p.xerrs = (p.xerrs || 0) + 1; return } p.errs.push('pageerror ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')) })
   p.on('console', m => { if (m.type() === 'error') p.errs.push('console ' + m.text()) })
-  p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)|(^https:\/\/([a-z0-9-]+\.)*(x\.com|twimg\.com|twitter\.com)\/)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
+  p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)|(^https:\/\/([a-z0-9-]+\.)*(x\.com|twimg\.com|twitter\.com|instagram\.com|cdninstagram\.com|fbcdn\.net)\/)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
   await p.goto(URL0 + q); await p.waitForFunction(() => window.__ggReady, null, { timeout: 15000 }); await p.waitForTimeout(300)
   return p
 }
@@ -71,7 +71,7 @@ await t('OGP 一式がある・検索に出さない', async () => {
   expect(r.every(Boolean), JSON.stringify(r))
 })
 await t('掲載: 全員に公式アカウントとポストがあり、取り下げの案内が出ている', async () => {
-  const r = await p.evaluate(() => ({ bad: gg.D.IDOLS.filter(x => !/^\w+$/.test(x.h) || !/^\d{15,20}$/.test(x.post)).length, td: document.querySelector('#takedown').textContent, vis: !!document.querySelector('#takedown').offsetParent, imgs: document.querySelectorAll('img[src*="img/"]').length }))
+  const r = await p.evaluate(() => ({ bad: gg.D.IDOLS.filter(x => !/^\w+$/.test(x.h) || !(x.ig ? /^[\w-]{8,14}$/.test(x.ig) : /^\d{15,20}$/.test(x.post))).length, td: document.querySelector('#takedown').textContent, vis: !!document.querySelector('#takedown').offsetParent, imgs: document.querySelectorAll('img[src*="img/"]').length }))
   expect(r.bad === 0 && /@ktomo_dev/.test(r.td) && /DM/.test(r.td) && r.vis && r.imgs === 0, JSON.stringify(r)); return r.td
 })
 await t('確率: 玉はどれもカード（ティッシュ無し）・全員に同じだけ散らばる（格付けなし）', async () => {
@@ -157,6 +157,10 @@ await t('図鑑: 持っている子は名前と写真・持っていない子は
 await t('スリーサイズ: 全員に欄があり、カードと図鑑に出る（無い人は非公表）', async () => {
   const r = await p.evaluate(() => ({ miss: gg.D.IDOLS.filter(x => typeof x.bwh !== 'string' || typeof x.cup !== 'string' || (x.bwh && !/^\d{2,3}\/\d{2}\/\d{2,3}$/.test(x.bwh))).map(x => x.id), sz: document.querySelector('.zc:not(.no) small')?.textContent }))
   expect(r.miss.length === 0 && /^B\d+ W\d+ H\d+|カップ|非公表/.test(r.sz || ''), JSON.stringify(r))
+})
+await t('Instagram の人（白濱美兎）: カードに Instagram の公式の埋め込み・リンクも Instagram', async () => {
+  const r = await p.evaluate(async () => { gg.own.miu = gg.own.miu || { card: 1, _t: 1 }; document.querySelector('#bZukan2').click(); const i = gg.D.IDOLS.findIndex(x => x.id === 'miu'); document.querySelectorAll('.zc')[i].click(); await new Promise(r => setTimeout(r, 400)); const f = document.querySelector('#cardBox .igf'); const o = { src: f && f.src, hl: document.querySelector('#cardBox .hl').href, h: f ? Math.round(f.getBoundingClientRect().height) : 0 }; document.querySelector('#bNext').click(); if (gg.own.miu._t) delete gg.own.miu; return o })
+  expect(/instagram\.com\/p\/DgRJQ34HwOv\/embed/.test(r.src || '') && /instagram\.com\/shirahama_miu/.test(r.hl) && r.h > 300, JSON.stringify(r)); return r
 })
 await t('集めたカードは開き直しても残る', async () => {
   const n = await p.evaluate(() => Object.keys(gg.own).length)

@@ -12,7 +12,9 @@ const r = await p.evaluate(async () => {
   const out = []
   for (const x of GG_DATA.IDOLS) {
     const box = document.createElement('div'); box.style.width = '380px'; document.body.appendChild(box)
-    const el = await Promise.race([twttr.widgets.createTweet(x.post, box, { conversation: 'none', dnt: true }), new Promise(r => setTimeout(() => r('timeout'), 15000))])
+    let el
+    if (x.ig) { const f = document.createElement('iframe'); f.src = `https://www.instagram.com/p/${x.ig}/embed/`; f.style.cssText = 'width:380px;height:640px;border:0'; box.appendChild(f); el = await Promise.race([new Promise(r => f.onload = () => r(f)), new Promise(r => setTimeout(() => r('timeout'), 15000))]) }
+    else el = await Promise.race([twttr.widgets.createTweet(x.post, box, { conversation: 'none', dnt: true }), new Promise(r => setTimeout(() => r('timeout'), 15000))])
     await new Promise(r => setTimeout(r, 1500))
     out.push({ ja: x.ja, ok: !!el && el !== 'timeout', h: Math.round(box.getBoundingClientRect().height) })
     box.remove()

@@ -37,6 +37,8 @@
     { id: 'yurina', c: '#ce30c7', ja: '柳ゆり菜', en: 'Yurina Yanagi', h: 'Yngyrn0419', post: '1459068963942383616', bwh: '86/59/85', cup: 'E' },
     { id: 'aika', c: '#8a5a2b', ja: '沢口愛華', en: 'Aika Sawaguchi', h: 'sawa_aika827', post: '2099835425628271077', bwh: '88/60/85', cup: 'F' },
     { id: 'rio', c: '#2b6f8a', ja: '寺本莉緒', en: 'Rio Teramoto', h: 'teramoto_rio', post: '2030935420675207533', bwh: '88/60/88', cup: 'G' },
+    // 白濱美兎さんは X の投稿がセンシティブ扱いでログインなしの埋め込みが出ないので、本人の Instagram の公式の埋め込み（ig = 投稿のコード・2026-11-28 の投稿）
+    { id: 'miu', c: '#4f7a2b', ja: '白濱美兎', en: 'Miu Shirahama', h: 'shirahama_miu', ig: 'DgRJQ34HwOv', bwh: '93/63/91', cup: 'G' },
     { id: 'ai', c: '#8a2b6a', ja: '篠崎愛', en: 'Ai Shinozaki', h: 'shinozakiai_226', post: '1957660741244490151', bwh: '87/60/88', cup: '' },
   ]
   // 係のおばちゃんのひとこと
@@ -66,8 +68,8 @@
     ja: {
       t1: 'グラドル', t2: '福引', sub: 'ガラポンを回して、グラドルのカードを集める。', start: '福引をひく', zukan: '図鑑', howto: '遊び方', close: 'とじる', load: '玉を数えています',
       how: ['ガラポンのハンドルを、指で円を描いて回す', '1周半ほど回すと赤玉が1つ出る。玉はどれもグラドルのカード。誰が出るかはめくるまで分からない', '勢いよく回すと、玉が2個出ることがある。係の人に見つからなければ2枚もらえる。見つかると券を1枚没収', '券は10枚'],
-      note: 'カードの写真・動画は、ご本人の X の公式ポストを埋め込んで表示しています。',
-      takedown: '掲載中のご本人・関係者の方で取り下げをご希望の場合は、X（@ktomo_dev）の DM へご連絡ください。すぐに外します。', viewPost: 'X で見る', follow: 'フォローする', loadingPost: 'ポストを読み込み中', failPost: 'ポストを表示できませんでした', bookBy: '写真集の公式アカウント', tickets: '券', next: '次を回す', toEnd: '結果を見る', newTag: 'NEW',
+      note: 'カードの写真・動画は、ご本人の X・Instagram の公式の投稿を埋め込んで表示しています。',
+      takedown: '掲載中のご本人・関係者の方で取り下げをご希望の場合は、X（@ktomo_dev）の DM へご連絡ください。すぐに外します。', viewPost: 'X で見る', viewIg: 'Instagram で見る', follow: 'フォローする', loadingPost: 'ポストを読み込み中', failPost: 'ポストを表示できませんでした', bookBy: '写真集の公式アカウント', tickets: '券', next: '次を回す', toEnd: '結果を見る', newTag: 'NEW',
       endTitle: '本日の福引', again: 'もう一回', other: '他のバカゲーも遊ぶ', tissueN: 'ポケットティッシュ ×{n}', none: 'カードは出ませんでした',
       got: '{a}人中 {b}人', age: '{n}歳', fromL: '出身', skL: '特技', locked: '？？？', back: '戻る', cupF: '{c}カップ', noSize: 'スリーサイズ非公表', noSizeS: '非公表', atari: '大当たり〜！',
       share: 'グラドル福引で{r}のカードを引いた。', shareNone: 'グラドル福引でティッシュを{n}個もらった。', tissueName: 'ポケットティッシュ', tissueAd: '駅前商店街 夏の大売り出し',
@@ -76,8 +78,8 @@
     en: {
       t1: 'Gravure Idol', t2: 'Lottery', sub: 'Spin the lottery drum with your finger and collect gravure idol cards.', start: 'Draw', zukan: 'Album', howto: 'How to play', close: 'Close', load: 'Counting the balls',
       how: ['Turn the handle of the lottery drum round and round with your finger', 'About one and a half turns drops a red ball. Every ball is an idol card. You will not know who until it flips', 'Spin hard and two balls may drop. If the staff does not notice, you get both. If she does, she takes a ticket', 'You have 10 tickets'],
-      note: 'Photos and videos are official X posts by the idols themselves, shown with the X embed.',
-      takedown: 'If you are featured here (or represent someone who is) and want to be removed, DM @ktomo_dev on X. We will remove it right away.', viewPost: 'View on X', follow: 'Follow', loadingPost: 'Loading post', failPost: 'Could not show the post', bookBy: 'Official photobook account', tickets: 'Tickets', next: 'Spin again', toEnd: 'See results', newTag: 'NEW',
+      note: 'Photos and videos are official X and Instagram posts by the idols themselves, shown with the official embeds.',
+      takedown: 'If you are featured here (or represent someone who is) and want to be removed, DM @ktomo_dev on X. We will remove it right away.', viewPost: 'View on X', viewIg: 'View on Instagram', follow: 'Follow', loadingPost: 'Loading post', failPost: 'Could not show the post', bookBy: 'Official photobook account', tickets: 'Tickets', next: 'Spin again', toEnd: 'See results', newTag: 'NEW',
       endTitle: 'Today\'s draw', again: 'Play again', other: 'More silly games', tissueN: 'Pocket tissues x{n}', none: 'No cards this time',
       got: '{b} of {a}', age: 'Age {n}', fromL: 'From', skL: 'Skill', locked: '???', back: 'Back', cupF: '{c} cup', noSize: 'Measurements not public', noSizeS: 'Not public', atari: 'Winner!',
       share: 'I pulled a card of {r} in the Gravure Idol Lottery.', shareNone: 'I got {n} packs of tissues in the Gravure Idol Lottery.', tissueName: 'Pocket tissues', tissueAd: 'Station Street Summer Sale',

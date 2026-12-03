@@ -212,12 +212,19 @@ window.__jsUp = true
     twP = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://platform.twitter.com/widgets.js'; sc.async = true; sc.charset = 'utf-8'; sc.onload = () => res(window.twttr || null); sc.onerror = () => { twP = null; res(null) }; document.head.appendChild(sc) })
     return twP
   }
-  const postUrl = x => `https://x.com/${x.h}/status/${x.post}`
+  const postUrl = x => x.ig ? `https://www.instagram.com/p/${x.ig}/` : `https://x.com/${x.h}/status/${x.post}`
+  const viewT = x => x.ig ? U().viewIg : U().viewPost
   function embed(box, x) {
     const u = U(); box.innerHTML = ''; const w = document.createElement('div'); w.className = 'wait'; w.textContent = u.loadingPost; box.appendChild(w)
     let done = false
-    const fail = () => { if (done) return; done = true; box.innerHTML = ''; const a = document.createElement('a'); a.className = 'fail'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.failPost + ' / ' + u.viewPost; box.appendChild(a) }
+    const fail = () => { if (done) return; done = true; box.innerHTML = ''; const a = document.createElement('a'); a.className = 'fail'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.failPost + ' / ' + viewT(x); box.appendChild(a) }
     const tm = setTimeout(fail, fast() ? 15000 : 12000)
+    // Instagram の公式の埋め込み（ログインなしで出るのを確認済み・2026-12-03）
+    if (x.ig) {
+      const f = document.createElement('iframe'); f.className = 'igf'; f.src = `https://www.instagram.com/p/${x.ig}/embed/`; f.title = 'Instagram'; f.setAttribute('scrolling', 'no'); f.setAttribute('allowtransparency', 'true'); f.loading = 'eager'
+      f.onload = () => { clearTimeout(tm); if (done) return; done = true; w.remove(); box.dataset.ok = '1' }
+      box.appendChild(f); return
+    }
     twttr().then(t => {
       if (!t || !t.widgets) { clearTimeout(tm); return fail() }
       t.widgets.createTweet(x.post, box, { lang: L, conversation: 'none', dnt: true, align: 'center' }).then(el => { clearTimeout(tm); if (done) return; if (!el) return fail(); done = true; w.remove(); box.dataset.ok = '1' }).catch(() => { clearTimeout(tm); fail() })
@@ -229,10 +236,10 @@ window.__jsUp = true
     el.innerHTML = `<div class="hd"><b></b><a class="hl" target="_blank" rel="noopener"></a><span class="sz"></span></div><div class="emb"></div>`
     el.querySelector('.hd b').textContent = L === 'ja' ? x.ja : x.en
     el.querySelector('.sz').textContent = sizeText(x)
-    const hl = el.querySelector('.hl'); hl.textContent = '@' + x.h + (x.by === 'book' ? '（' + u.bookBy + '）' : ''); hl.href = 'https://x.com/' + x.h
+    const hl = el.querySelector('.hl'); hl.textContent = '@' + x.h + (x.by === 'book' ? '（' + u.bookBy + '）' : ''); hl.href = x.ig ? 'https://www.instagram.com/' + x.h + '/' : 'https://x.com/' + x.h
     if (isNew) { const n = document.createElement('span'); n.className = 'new'; n.textContent = u.newTag; el.querySelector('.hd').appendChild(n) }
     if (!mini) embed(el.querySelector('.emb'), x)
-    else { const a = document.createElement('a'); a.className = 'see'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.viewPost; el.querySelector('.emb').appendChild(a) }
+    else { const a = document.createElement('a'); a.className = 'see'; a.href = postUrl(x); a.target = '_blank'; a.rel = 'noopener'; a.textContent = viewT(x); el.querySelector('.emb').appendChild(a) }
     return el
   }
   let viewOnly = false
