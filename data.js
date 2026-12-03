@@ -44,6 +44,14 @@
     { id: 'kaname', c: '#6a2b8a', ja: '要あい', en: 'Ai Kaname', h: 'kanameai', post: '2125859233002623442' },
     { id: 'sona', c: '#8a6a2b', ja: '秋田そな', en: 'Sona Akita', h: 'akita_sona2', post: '2125175319581909095' },
     { id: 'aoi', c: '#2b4f8a', ja: '谷碧', en: 'Aoi Tani', h: 'aoi_tani__', ig: 'DfJOQQCyNDb' },
+    // 2026-12-04 増やした7人（Wikipedia の生年月日で20歳以上・本人の X の水着の写真の投稿）
+    { id: 'rinT', c: '#8a3a2b', ja: '高橋凛', en: 'Rin Takahashi', h: 'rin_rin_t', post: '2127523965254172784' },
+    { id: 'tsubasa', c: '#2b8a8a', ja: '葉月つばさ', en: 'Tsubasa Hazuki', h: 'Hyoro1000', post: '2119332548568645639' },
+    { id: 'seiko', c: '#5a2b8a', ja: '霧島聖子', en: 'Seiko Kirishima', h: 'renna1208', post: '2125074349728391622' },
+    { id: 'saemi', c: '#8a2b4a', ja: '篠原冴美', en: 'Saemi Shinohara', h: 'shinoharasaemi', post: '2127867571189997729' },
+    { id: 'tsukasa', c: '#3a8a2b', ja: '和地つかさ', en: 'Tsukasa Wachi', h: 'tsutam_', post: '2124065626402828425' },
+    { id: 'ayano', c: '#2b3a8a', ja: '澄田綾乃', en: 'Ayano Sumida', h: 'AYANO_SUMIDA', post: '2121468128052084791' },
+    { id: 'miyu', c: '#8a7a2b', ja: '佐野水柚', en: 'Miyu Sano', h: 'sanomiyuu_8', post: '2124404813471584687' },
     { id: 'ai', c: '#8a2b6a', ja: '篠崎愛', en: 'Ai Shinozaki', h: 'shinozakiai_226', post: '1957660741244490151' },
   ]
   // 係のおばちゃんのひとこと

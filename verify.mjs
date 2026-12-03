@@ -23,7 +23,8 @@ async function open(browser, opts = {}, q = '', keep = false) {
   if (!keep) await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('k')) { localStorage.clear(); sessionStorage.setItem('k', 1) } } catch (e) {} })
   const p = await ctx.newPage(); p.errs = []
   p.on('pageerror', e => { if (/platform.twitter.com|widgets.js/.test(e.stack || '')) { p.xerrs = (p.xerrs || 0) + 1; return } p.errs.push('pageerror ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')) })
-  p.on('console', m => { if (m.type() === 'error') p.errs.push('console ' + m.text()) })
+  // 埋め込み（X・Instagram の枠）が出す CSP の知らせは、こちらの不具合ではないので数えない
+  p.on('console', m => { if (m.type() === 'error' && !/Content Security Policy/.test(m.text())) p.errs.push('console ' + m.text()) })
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)|(^https:\/\/([a-z0-9-]+\.)*(x\.com|twimg\.com|twitter\.com|instagram\.com|cdninstagram\.com|fbcdn\.net)\/)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
   await p.goto(URL0 + q); await p.waitForFunction(() => window.__ggReady, null, { timeout: 15000 }); await p.waitForTimeout(300)
   return p
