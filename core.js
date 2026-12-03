@@ -3,7 +3,7 @@
   const D = root.GG_DATA
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
   // 回し方: TURN ラジアン以上回して、出口が真下を通ると玉が出る。その瞬間の速さが FAST を超えると2個出る
-  const N = { TURN: Math.PI * 3, FAST: 11, CATCH: 0.5 }
+  const N = { TURN: Math.PI * 3, FAST: 11, DOUBLE: 0.1 }  // 勢いよく回しても2個出るのは10回に1回（2026-12-03 本人「2つ出る確率めっちゃ減らして」）
   const RANK = Object.fromEntries(D.PRINTS.map((p, i) => [p.k, i]))
   function newRound(seed) { return { r: rng(seed || 1), tickets: D.TICKETS, got: [], tissue: 0, spins: 0, doubles: 0, caught: 0 } }
   function ball(st) {
@@ -11,12 +11,12 @@
     if (p.k === 'tissue') return { k: 'tissue' }
     return { k: p.k, id: D.IDOLS[Math.floor(st.r() * D.IDOLS.length)].id }
   }
-  // 券を1枚使って玉を出す。fast なら2個出て、2人とも紹介する
-  function draw(st, fast) {
+  // 券を1枚使って玉を出す。fast（勢いよく回した）なら DOUBLE の確率で2個出て、2人とも紹介する。force は検査用
+  function draw(st, fast, force) {
     if (st.tickets <= 0) return null
     st.tickets--; st.spins++
     const out = { balls: [ball(st)], double: false, caught: false }
-    if (fast) {
+    if (force || (fast && st.r() < N.DOUBLE)) {
       out.double = true; st.doubles++
       // 2個出たら必ず2人とも紹介する（係に見つかって1個戻す仕組みはやめた・2026-12-03 本人「2個出た時は2人分だして」）
       out.balls.push(ball(st))

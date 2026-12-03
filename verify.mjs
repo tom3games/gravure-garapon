@@ -82,9 +82,9 @@ await t('景品の表・ぐるぐるの文字・ティッシュが無い／ト�
   const r = await p.evaluate(async () => { const f = [...document.querySelectorAll('#fan i')]; const ok = await Promise.all(f.map(i => new Promise(res => { const u = getComputedStyle(i).backgroundImage.match(/url\("?(.*?)"?\)/); if (!u) return res(false); const im = new Image(); im.onload = () => res(im.naturalWidth > 100); im.onerror = () => res(false); im.src = u[1] }))); return { poster: !!document.querySelector('#poster'), rates: !!document.querySelector('#rates'), hint: document.querySelector('#hint').textContent, tis: document.body.innerHTML.includes('ティッシュ'), fan: ok } })
   expect(!r.poster && !r.rates && r.hint === '' && !r.tis && r.fan.length === 3 && r.fan.every(Boolean), JSON.stringify(r)); return r
 })
-await t('2個出し: いつも2人とも紹介する（券は1枚）', async () => {
-  const r = await p.evaluate(() => { let bad = 0; for (let s = 1; s <= 500; s++) { const st = gg.G.newRound(s); const o = gg.G.draw(st, true); if (o.balls.length !== 2 || st.tickets !== 9 || o.caught) bad++ } return { bad } })
-  expect(r.bad === 0, JSON.stringify(r))
+await t('2個出し: 勢いよく回しても10回に1回・普通に回すと出ない・出たら2人とも（券は1枚）', async () => {
+  const r = await p.evaluate(() => { let d = 0, bad = 0, slow = 0; for (let s = 1; s <= 4000; s++) { const st = gg.G.newRound(s); const o = gg.G.draw(st, true); if (o.double) { d++; if (o.balls.length !== 2 || st.tickets !== 9) bad++ } const st2 = gg.G.newRound(s); if (gg.G.draw(st2, false).double) slow++ } return { pct: d / 40, bad, slow } })
+  expect(r.bad === 0 && r.slow === 0 && Math.abs(r.pct - 10) < 1.5, JSON.stringify(r)); return r
 })
 await t('最後の1枚で見つかっても券がマイナスにならない', async () => {
   const r = await p.evaluate(() => { let bad = 0; for (let s = 1; s <= 300; s++) { const st = gg.G.newRound(s); st.tickets = 1; gg.G.draw(st, true); if (st.tickets < 0) bad++; if (gg.G.draw(st, false) !== null) bad++ } return bad })
@@ -128,7 +128,7 @@ await t('札が出ている間は回せない', async () => {
 })
 await t('勢いよく回すと2個出て、1人目は「2人目を見る」・2人目も出る（1人目・2人目の札）', async () => {
   await p.click('#bNext'); await p.waitForTimeout(200)
-  await p.evaluate(() => gg.spin(Math.PI * 4, 16))
+  await p.evaluate(() => { window.__ggDouble = true; gg.spin(Math.PI * 4, 16) })
   await p.waitForFunction(() => gg.st.doubles === 1, null, { timeout: 5000 })
   await p.waitForSelector('#cardOv.open:not([hidden])', { timeout: 12000 })
   const a = await p.evaluate(() => ({ t: gg.st.tickets, btn: document.querySelector('#bNext').textContent, tag: document.querySelector('#cardBox .new')?.textContent, name: document.querySelector('#cardBox .hd b').textContent }))

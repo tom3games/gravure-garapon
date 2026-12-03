@@ -162,7 +162,7 @@ window.__jsUp = true
   // ---- 玉が出る ----
   let st = null, queue = [], lastDraw = null
   function drop(isFast) {
-    const out = G.draw(st, isFast); if (!out) return
+    const out = G.draw(st, isFast, !!window.__ggDouble); window.__ggDouble = false; if (!out) return
     lastDraw = out; S.mode = 'drop'; S.cum = 0
     const { cx, cy, R } = M
     const all = out.double ? out.balls.concat(out.caught ? [out.lost] : []) : out.balls
